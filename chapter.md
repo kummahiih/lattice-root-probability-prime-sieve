@@ -1,0 +1,458 @@
+# Which sieve probability roots enter the lattice first?
+
+[Paper](root-tower.pdf) · [LaTeX source](root-tower.tex) · [Claim map](CLAIM_MAP.md) · [Python checks](verify_root_tower.py) · [Lean proofs](lean/LatticeFiltration/Sieve/RootTower.lean)
+
+How can two probabilities tell us when a binary counter resets?
+The square roots recover the last digit of a count. Halve the graph
+size and the same experiment recovers the next digit. Every time the
+count increases by one, the digits that change tell us which powers
+of two divide the new count.
+
+We will see a Mersenne number twice, as the reading just before a
+reset and as the size of the drop. The lattice records the drop even
+when that number is composite. We will also see why a single extra
+digit can split a two-dimensional block, and exactly when it leaves
+the test for that block unchanged.
+
+For a first example use graph sizes strictly between 24 and 48 and
+take $T=8$, so every odd row from 3 onward is eligible. The quarter-size
+signal enters the canonical filtration first. The half-size signal
+follows. The original signal and the fractional-part jump enter
+together. The filtration is the sequence of blocks selected by the
+geometry of the integer combinations. We will calculate this sequence
+from just four counts.
+
+The examples run in order with Python 3.10 or later. Save
+[verify_root_tower.py](verify_root_tower.py) beside this file.
+From that directory, check the examples and then the independent
+computations using only the Python standard library.
+
+```bash
+python -B -S -m doctest -v chapter.md
+python -I -S -B verify_root_tower.py
+```
+
+## 1. Read the same row at three sizes
+
+The graph has vertices 1 through $N$. An edge joins two different
+integers whenever one divides the other. We call the arrivals at
+a fixed vertex a row.
+
+Take an odd arrival $n\ge3$. At size $N\ge n$ keep the hub origin 1
+and the larger multiples of $n$. In the first prime-sieve step the hub
+and odd multiples survive. The even multiples are deleted. Other proper
+divisors are excluded. Write $R,D$ for the two counts and $L_N$ for
+the degree sum of the original undirected divisibility graph.
+
+Writing $m=\lfloor N/n\rfloor$, the eligible origins are 1 and
+$2n,3n,\ldots,mn$. The hub takes the place of the missing first
+multiple. The two counts are therefore $R=\lceil m/2\rceil$ and
+$D=\lfloor m/2\rfloor$.
+
+Each of two independent walkers chooses a starting vertex with
+probability proportional to its degree, then picks a neighbour
+uniformly. The degree cancels, so every oriented edge has probability
+$1/L_N$. The unconditional probabilities that both walkers
+arrive at this row on eligible retained or deleted edges are
+$q_{RR}=(R/L_N)^2$ and $q_{DD}=(D/L_N)^2$. The difference of their
+square roots in edge units is
+
+```math
+b(N/n)=L_N(\sqrt{q_{RR}}-\sqrt{q_{DD}})
+=R-D=\lfloor N/n\rfloor\bmod 2.
+```
+
+Read zero before the row exists. At size $\lfloor N/2^j\rfloor$
+the same procedure reads digit $j$ of $\lfloor N/n\rfloor$, starting
+with digit zero on the right. To see the digits in order from low
+to high, take arrival 3 as the graph grows from 35 to 36. The
+function `bit` computes the final expression above.
+
+```pycon
+>>> from verify_root_tower import bit, event_gram
+>>> def readings(N):
+...     return tuple(bit(N // 2**j, 3) for j in range(3))
+>>> readings(35), readings(36)
+((1, 1, 0), (0, 0, 1))
+
+```
+
+The three jumps are $(-1,-1,1)$. The cofactor $36/3=12$ is divisible
+by four but not by eight. Its two trailing zero bits tell us which
+lower bits were reset when 11 became 12.
+
+### Why a Mersenne number appears
+
+Think of the lowest $d$ digits as a counter with $P=2^d$ readings.
+Its reading after step $k$ is $k$ modulo $P$. The largest reading
+is $P-1$, a [Mersenne number](https://mathworld.wolfram.com/MersenneNumber.html).
+Its binary expansion has $d$ ones. When all the digits drop to zero,
+their combined change is $-(P-1)$. At every other step their combined
+change is 1, even when several individual bits flip.
+
+Use $J_j$ for the change in digit $j$, starting at the units digit.
+The signed sum with the binary place values is
+
+```math
+S_d(k)=\sum_{j=0}^{d-1}2^jJ_j(k)
+=(k\bmod P)-((k-1)\bmod P)
+=1-P\mathbf{1}_{P\mid k}.
+```
+
+```pycon
+>>> def jumps(k, d):
+...     def digit(m, j):
+...         return (m >> j) % 2
+...     return tuple(digit(k, j) - digit(k-1, j) for j in range(d))
+>>> def change(k, d):
+...     return sum((1 << j)*v for j, v in enumerate(jumps(k, d)))
+>>> [change(k, 3) for k in range(1, 9)]
+[1, 1, 1, 1, 1, 1, 1, -7]
+>>> [(k, jumps(k, 3), change(k, 4)) for k in (8, 16)]
+[(8, (-1, -1, -1), 1), (16, (-1, -1, -1), -15)]
+
+```
+
+Both $7\to8$ and $15\to16$ give the three-bit reset `111` to `000`.
+The fourth bit separates them. At 8 it turns on, contributing $+8$
+to the previous $-7$. At 16 it turns off, contributing $-8$.
+Seven is a [Mersenne prime](https://mathworld.wolfram.com/MersennePrime.html)
+and $15=3\cdot5$ is composite. The reset rule asks only about the
+low digits of the predecessor.
+
+## 2. Count events before taking inner products
+
+Choose an integer $X\ge4$ and a cutoff $T\ge2$. Each time a row
+$n$ reaches a new positive cofactor $k$, the graph size is $kn$.
+Use every such pair $(n,k)$ with $n$ odd, $n\ge3$, $nT\ge X$ and
+$X\lt kn\lt2X$. The endpoints are excluded. Changes at the same
+size in two rows have separate coordinates. Write $J_j$ for the jump
+of $b(x/(2^j n))$ and $F$ for the jump of the fractional part of $x/n$.
+The latter is measured from the left limit, so it always equals $-1$.
+We omit the drift between events.
+
+Group the events by $i=\min(v_2(k),d)$, where $v_2(k)$ counts the
+factors of two in $k$. With $X=24$, $T=8$ and depth $d=3$ we get
+
+| Class | Example cofactor | Events | $J_0$ | $J_1$ | $J_2$ | $F$ |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Odd | 1 | 25 | 1 | 0 | 0 | −1 |
+| Twice odd | 2 | 10 | −1 | 1 | 0 | −1 |
+| Four times odd | 4 | 4 | −1 | −1 | 1 | −1 |
+| Multiple of eight | 8 | 1 | −1 | −1 | −1 | −1 |
+
+Read down a column to get a signal. Each row of the table is
+repeated as many times as its event count. Integer combinations of
+the four signals form the **measured lattice**. The function
+`event_gram` lists the counts, the matrix of all signal inner products
+and the events that reset every digit. Each reset is written as
+$(n,k)$.
+
+```pycon
+>>> from fractions import Fraction
+>>> from math import prod
+>>> weights, gram, resets = event_gram(24, 8, 3)
+>>> weights, sum(weights), resets
+((25, 10, 4, 1), 40, ((5, 8),))
+>>> [gram[i][i] for i in range(4)]
+[40, 15, 5, 40]
+
+```
+
+The **saturation** allows any integer value on each class. Its
+basis consists of the class indicators, each equal to one on a
+single class and zero elsewhere. A vector $z$ of class values
+has squared norm $25z_0^2+10z_1^2+4z_2^2+z_3^2$. The four measured
+columns generate exactly those integer vectors satisfying
+
+```math
+4z_0+2z_1+z_2+z_3\equiv0\pmod 8.
+```
+
+For instance the final indicator costs only 1 in the saturation.
+In the measured lattice a pure final indicator must be multiplied
+by eight, so its least nonzero squared length is 64. The contrast
+$J_2=(0,0,1,-1)$ costs just 5. The inclusion preserves lengths and
+misses some integer vectors. The Gram determinant is the squared
+volume of a fundamental cell. An eightfold increase in volume
+multiplies this determinant by 64.
+
+```pycon
+>>> def determinant(matrix):
+...     if len(matrix) == 1:
+...         return matrix[0][0]
+...     def minor(j):
+...         return [row[:j] + row[j+1:] for row in matrix[1:]]
+...     return sum((-1)**j * x * determinant(minor(j))
+...                for j, x in enumerate(matrix[0]))
+>>> determinant(gram), prod(weights)
+(64000, 1000)
+>>> Fraction(determinant(gram), prod(weights))
+Fraction(64, 1)
+
+```
+
+**Why a single congruence?** The last two values $a,b$ have even sum.
+Replace them by $z=(a+b)/2$ and divide the congruence by two. This
+gives the preceding depth. To undo the step, duplicate $z$ and add
+$(a-z)(1,-1)$ on the final two coordinates. Starting with an arbitrary
+integer constant proves sufficiency as well as necessity. At depth $d$
+the quotient is cyclic of order $2^d$ whenever every class occurs.
+
+### Read the congruence as an average
+
+Take one complete period with cofactors 1 through 8. The class labels
+are 0, 1, 0, 2, 0, 1, 0, 3. Count them.
+
+```pycon
+>>> classes = [jumps(k, 3).count(-1) for k in range(1, 9)]
+>>> classes
+[0, 1, 0, 2, 0, 1, 0, 3]
+>>> tuple(classes.count(i) for i in range(4))
+(4, 2, 1, 1)
+
+```
+
+These four counts are exactly the coefficients of the congruence.
+For integer class values, membership means that the **average over a
+complete period is an integer**. Each digit returns to its starting
+value, so its jumps sum to zero. The fractional-part jump contributes
+$-1$ each time. The compression argument above proves the converse.
+
+At depth $d$, there are $2^{d-1-i}$ occurrences of class $i\lt d$ and
+one full reset in a complete period. The last indicator has mean
+$1/2^d$. Its multiples give every possible fractional part of a mean.
+The quotient of the saturation by the measured lattice is therefore
+the cyclic group of order $2^d$. Its only prime divisor is 2. The
+$2^d-1$ nonzero elements do not form a subgroup, since they omit zero.
+
+Keep the two lists of counts separate. The period counts $(4,2,1,1)$
+tell us which vectors are allowed. The observed counts $(25,10,4,1)$
+tell us how long those vectors are.
+
+## 3. What remains after the first direction?
+
+The canonical filtration selects one block at a time. A block is
+**semistable** if none of its nonzero sublattices has a smaller
+covolume per dimension. For a rank $h$ lattice this quantity is
+the $h$-th root of the volume of a fundamental cell. The blocks
+appear in increasing order of this quantity. To measure what
+remains after removing a block, project perpendicular to it.
+
+Consider removing $J_2=(0,0,1,-1)$. Moving in that direction
+changes the last two values by opposite amounts, so their average
+stays fixed. Simply adding the weights 4 and 1 would give the
+squared length of the representative $(1,1)$ before projection.
+
+Instead hold $(a+b)/2=z$ fixed and minimize $4a^2+b^2$ over real
+lifts. At $z=1$ the minimum occurs at $(2/5,8/5)$ and equals $16/5$.
+The coordinate $z$ is still an integer on the quotient. Only the
+orthogonal representative is allowed to be real.
+
+```math
+r_d=w_d,\qquad
+r_j=\frac{4w_jr_{j+1}}{w_j+r_{j+1}}\quad(1\le j\lt d).
+```
+
+Here $w_j$ counts events in class $j$. For our data, $J_1$ now
+costs $10+16/5=66/5$. After it enters, the last two weights
+are 25 and $320/33$. Allowed pairs have the same parity.
+
+Use rational arithmetic so that a decision near equality is exact.
+The following function calculates the effective weights from the
+last class backwards. It returns them in the order $r_1$ through $r_d$.
+
+```pycon
+>>> def effective(w):
+...     r = [Fraction(x) for x in w]
+...     for j in range(len(w)-2, 0, -1):
+...         r[j] = 4*w[j]*r[j+1] / (w[j] + r[j+1])
+...     return tuple(r[1:])
+>>> def ratio(w):
+...     return w[0] / effective(w)[0]
+>>> r1, r2, r3 = effective(weights)
+>>> r1, r2, r3
+(Fraction(320, 33), Fraction(16, 5), Fraction(1, 1))
+>>> ratio(weights)
+Fraction(165, 64)
+>>> sizes = [weights[2] + r3, weights[1] + r2, 4*weights[0]*r1]
+>>> sizes
+[Fraction(5, 1), Fraction(66, 5), Fraction(32000, 33)]
+>>> prod(sizes) == determinant(gram)
+True
+
+```
+
+The last entry of `sizes` is a squared **area**. Taking its square root puts it
+on the same scale as the preceding squared lengths. Multiplying the
+three numbers gives $64000=8^2\cdot25\cdot10\cdot4\cdot1$.
+
+## 4. A rule for every depth
+
+The following rule assumes that every class occurs. If some classes
+are missing, they form a final stretch of the list. The surviving
+jump columns already span the saturated class lattice in that case,
+as the paper explains.
+
+Start at $p=d$. Put $u=w_{p-1}$, $v=r_p$, $H=4^p v$ and $D=u+v$.
+The last two coordinates with zero prefix satisfy
+$a+b\equiv0\pmod{2^p}$. Their least nonzero squared length is
+$\min(D,H)$ and their squared area is $uH$.
+
+1. If $D^2\lt uH$, take $J_{p-1}$, project as above and repeat at $p-1$.
+2. If $H\lt u$, take the final axis generated by $2^p e_p$, then the remaining coordinate lines from right to left.
+3. Otherwise take the whole pair, then the earlier coordinate lines from right to left.
+
+Merge adjacent blocks of equal covolume per dimension. Why do the
+other coordinates wait? In every window,
+$w_i$ is at least the sum of all later weights. At scale $y=X/2^i$,
+any eligible odd row $n\lt y$ can have at most one excess even
+cofactor. Match it to $n+2\lfloor y/2\rfloor$, an eligible odd row
+strictly between $y$ and $2y$ with just one odd cofactor. This injection
+is the counting step behind the [full proof](root-tower.pdf).
+
+**When does the original pair survive?** We want the contrasts
+$J_{d-1},\ldots,J_1$ to enter in that order, leaving $J_0$ and $F$
+together in one last block. This happens exactly when $w_0/r_1\le4$.
+The paper proves the inequality for all full-rank windows with $T\ge2^d$.
+Smaller cutoffs can give a different answer even when no class is empty.
+
+To compare a line of squared length $D$ with a plane of squared
+area $uH$, compare $D^2$ with $uH$. These are the fourth powers of
+the two covolumes per dimension. The same units make it easy to
+combine tied blocks. The function below returns the first decision
+and the cumulative ranks, beginning at zero.
+
+```pycon
+>>> def filtration(w):
+...     if not all(w):
+...         raise ValueError("Every class must occur")
+...     blocks = []
+...     for p, v in reversed(list(enumerate(effective(w), 1))):
+...         u = w[p-1]
+...         H, D = 4**p * v, u + v
+...         if D**2 < u*H:
+...             blocks.append(("contrast", 1, D**2))
+...             continue
+...         if H < u:
+...             blocks.append(("axis", 1, H**2))
+...             earlier = w[:p]
+...         else:
+...             blocks.append(("plane", 2, u*H))
+...             earlier = w[:p-1]
+...         blocks.extend(("axis", 1, x**2) for x in reversed(earlier))
+...         break
+...     ranks, previous = [0], None
+...     for name, dimension, scale in blocks:
+...         if scale != previous:
+...             ranks.append(ranks[-1])
+...         ranks[-1] += dimension
+...         previous = scale
+...     return blocks[0][0], tuple(ranks)
+>>> filtration(weights)
+('contrast', (0, 1, 2, 4))
+
+```
+
+The saturation in this example has four distinct axis lengths, so
+its ranks are $(0,1,2,3,4)$. In the measured lattice the final two
+directions enter together, skipping rank 3.
+
+For a different set of windows, choose $T=X/m$ so that $m$ is the
+smallest eligible odd row.
+
+```pycon
+>>> def counts(X, T, d):
+...     return event_gram(X, T, d)[0]
+>>> for X, m in ((23, 11), (63, 31), (71, 35)):
+...     w = counts(X, Fraction(X, m), 2)
+...     print(w, *filtration(w))
+(14, 5, 1) contrast (0, 1, 2, 3)
+(37, 15, 1) plane (0, 2, 3)
+(42, 17, 1) axis (0, 1, 2, 3)
+
+```
+
+The first and last rank sequences coincide. The first direction in
+the first example is $J_1$. In the last example it is
+$-F-J_0-2J_1=(0,0,4)$ in class coordinates. Its squared length is 16,
+below the contrast cost of 18. Ranks alone hide this change.
+
+## 5. Does one more digit change the final pair?
+
+Fix $X$ and $T$. Observe exactly the same events at depths $d$ and
+$d+1$, assuming all classes occur at both depths. Only the last class
+splits. Write $a$ for the number of its cofactors divisible by $2^d$
+but not $2^{d+1}$, and $b$ for those divisible by $2^{d+1}$.
+
+Consider $X=25$ and $T=9$. Among the 41 events, the only multiples
+of eight occur at size 40 in row 5 and size 48 in row 3. Their
+cofactors are 8 and 16. The fourth digit divides the two events evenly.
+
+```pycon
+>>> for depth in range(1, 5):
+...     w = counts(25, 9, depth)
+...     print(depth, w, ratio(w), filtration(w)[1])
+1 (25, 16) 25/16 (0, 2)
+2 (25, 10, 6) 5/3 (0, 1, 3)
+3 (25, 10, 4, 2) 115/64 (0, 1, 2, 4)
+4 (25, 10, 4, 1, 1) 115/64 (0, 1, 2, 3, 5)
+
+```
+
+The index doubles from 8 to 16. A new direction enters first, but the
+ratio for the original pair stays at $115/64$. The reason is that
+compressing two weights of 1 gives back their sum of 2.
+
+There is an exact rule. Write $R(d)=w_0/r_1$ at depth $d$. Taking
+reciprocals in the projection formula gives
+$1/r_j=(1/w_j+1/r_{j+1})/4$. The new split replaces $1/(a+b)$
+by $(1/a+1/b)/4$. Each of the $d-1$ preceding steps divides the
+difference by four. Thus
+
+```math
+R(d+1)-R(d)=\frac{w_0(a-b)^2}{4^d ab(a+b)}.
+```
+
+The ratio can only increase or stay fixed. It stays fixed exactly
+when $a=b$. Once the ratio exceeds 4, reading more bits cannot bring
+the original pair back as the last block while the window stays fixed
+and all classes occur.
+
+For an unequal split, use $X=23$ with smallest row 11. The six even
+events split into five and one. The additional bit takes the ratio
+across the boundary.
+
+```pycon
+>>> old, new = (counts(23, Fraction(23, 11), d) for d in (1, 2))
+>>> old, new, ratio(old), ratio(new)
+((14, 6), (14, 5, 1), Fraction(7, 3), Fraction(21, 5))
+>>> ratio(new) - ratio(old) == Fraction(14*(5-1)**2, 4*5*1*6)
+True
+
+```
+
+## 6. How close to the last class can we go?
+
+Put $M=2^{d-1}$. The inequalities $kn\lt2X$ and $nT\ge X$ imply
+$k\lt2T$. So even the first full reset at $k=2^d$ requires $T\gt M$.
+Let $d$ increase with $T=M+c\log M$ for fixed $c\gt0$ and natural logarithm,
+and suppose $X\log M/M^2$ tends to infinity. The original pair
+survives eventually for $c\gt1/6$ and fails eventually for $c\lt1/6$.
+The reason is that the ratio approaches
+$1+1/(2c)$. The contribution from the rare full resets is $1/(2c)$.
+Equating the limit to 4 gives $c=1/6$. At equality the integer
+endpoints can decide the outcome. The
+[paper](root-tower.pdf) derives the constant and
+exhibits both possibilities at equality.
+
+The jump columns are classical normalized Ramanujan sums. The question
+here is how their **integer span**, with multiplicities from the sieve,
+changes with the window. No inference about zeta zeros is needed.
+
+[Lean](lean/LatticeFiltration/Sieve/RootTower.lean) checks the
+binary reset, the full-period mean test, the recursive congruence,
+the local pair test, the metric identity and the change in the ratio.
+The global filtration and limiting arguments are written proofs.
+Run the finite part of the window estimate separately with
+`python -I -S -B verify_root_tower.py`. See the [verification record](CLAIM_MAP.md).

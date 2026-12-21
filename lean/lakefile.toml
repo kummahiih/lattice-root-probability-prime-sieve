@@ -1,0 +1,6 @@
+name = "SieveRootProofs"
+version = "1.0.0"
+defaultTargets = ["LatticeFiltration"]
+
+[[lean_lib]]
+name = "LatticeFiltration"
