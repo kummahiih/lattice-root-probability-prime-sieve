@@ -3,6 +3,7 @@ import LatticeFiltration.Sieve.Preparation
 import LatticeFiltration.Sieve.Complement
 import LatticeFiltration.Sieve.ShuklaVedula
 import LatticeFiltration.Sieve.Walker
+import LatticeFiltration.Claims
 
 #print axioms Sieve.RootTower.weightedJump_mod
 #print axioms Sieve.RootTower.mersenne_before_reset
@@ -117,3 +118,83 @@ import LatticeFiltration.Sieve.Walker
 #print axioms Sieve.Walker.stationary_edge
 #print axioms Sieve.Walker.root_one_iff
 #print axioms Sieve.Walker.probability_run_iff
+
+#print axioms Sieve.Lines.parity_lattice
+#print axioms Sieve.Lines.axis_iff
+#print axioms Sieve.Lines.first_iff
+#print axioms Sieve.Lines.prefix_axis
+#print axioms Sieve.Lines.complete_axis
+#print axioms Sieve.Lines.four_terms
+#print axioms Sieve.Lines.two_residues
+
+#print axioms Sieve.Polynomial.walker_prefix_iff
+#print axioms Sieve.Polynomial.probability_iff
+#print axioms Sieve.Polynomial.prefix_lift
+#print axioms Sieve.Polynomial.prefix_exists
+#print axioms Sieve.Polynomial.prefix_unique
+#print axioms Sieve.Polynomial.prefix_period
+#print axioms Sieve.Polynomial.euler_not_power
+#print axioms Sieve.Polynomial.euler_never_complete
+#print axioms Sieve.Polynomial.probability_prefix_iff
+#print axioms Sieve.Polynomial.euler_live_prefix
+
+#print axioms Sieve.Nagell.P_succ
+#print axioms Sieve.Nagell.pair_add
+#print axioms Sieve.Nagell.pair_lift
+#print axioms Sieve.Nagell.classify
+
+#print axioms Sieve.Nagell.pair_descent
+
+#print axioms Sieve.Nagell.pair_sign
+#print axioms Sieve.Nagell.ramanujan_nagell
+
+#print axioms Sieve.Repunit.square_iff
+#print axioms Sieve.Repunit.listed_value
+#print axioms Sieve.Repunit.classification
+#print axioms Sieve.Repunit.classification_256
+#print axioms Sieve.Repunit.prime_values
+#print axioms Sieve.Repunit.run_iff
+#print axioms Sieve.Repunit.listed_run
+#print axioms Sieve.Repunit.prime_classification
+#print axioms Sieve.Repunit.all_runs
+#print axioms Sieve.Repunit.all_primes
+
+#print axioms Sieve.Cubic.row_iff
+#print axioms Sieve.Cubic.probability_iff
+
+-- Article aliases restate the corresponding theorems under stable names.
+#print axioms sieve_coefficient_parity
+#print axioms sieve_prefix_axis
+#print axioms sieve_first_axis
+#print axioms sieve_mersenne_run
+#print axioms sieve_prefix_lift
+#print axioms sieve_quadratic_residue
+#print axioms sieve_euler_obstruction
+#print axioms sieve_euler_live
+#print axioms sieve_square_reduction
+#print axioms sieve_nagell_list
+#print axioms sieve_quadratic_runs
+#print axioms sieve_quadratic_primes
+#print axioms sieve_cubic_runs
+#print axioms sieve_interval_gates
+#print axioms sieve_same_state
+#print axioms sieve_complement_iff
+#print axioms sieve_four_terms
+#print axioms sieve_root_excess
+#print axioms sieve_row_bit
+#print axioms sieve_ones_prefix
+#print axioms sieve_reverse_count
+#print axioms sieve_binary_reset
+#print axioms sieve_integer_span
+#print axioms sieve_period_mean
+#print axioms sieve_last_class
+#print axioms sieve_project_pair
+#print axioms sieve_parity_plane
+#print axioms sieve_refinement_gain
+#print axioms sieve_refinement_order
+#print axioms sieve_origin_labels
+#print axioms sieve_flag_success
+#print axioms sieve_flag_state
+#print axioms sieve_observed_origins
+#print axioms sieve_walsh_readout
+#print axioms sieve_sign

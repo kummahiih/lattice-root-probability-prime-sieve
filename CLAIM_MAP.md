@@ -2,11 +2,31 @@
 
 [Manuscript](root-tower.pdf) · [Formal source](lean/LatticeFiltration/Sieve/RootTower.lean) · [Axiom audit](lean/Audit.lean) · [Finite replay](verify_root_tower.py)
 
-The first table covers `Sieve.RootTower`. All 106 public
-theorems are in the default build. Pages 3–4 connect the graph to the
-arithmetic model and prove the stopping criterion.
+The default build includes **142 primary public theorems** across 15 Lean
+modules. Of these, 106 cover the lattice, walkers and gates, and 36 cover
+polynomial rows and the Ramanujan–Nagell equation. The
+[article interface](lean/LatticeFiltration/Claims.lean) gives 35 of those
+results stable names. The [key table](#article-keys-and-proofs) links
+each statement to its proof. The 35 aliases bring the axiom audit to
+**177 declarations**. They introduce no additional mathematical results.
 
-## Formal results
+To reproduce the audit with the pinned Lean toolchain, run these commands
+from the directory containing this file.
+
+```bash
+cd lean
+lake build
+lake env lean Audit.lean
+```
+
+The audit reports the axioms used by each declaration. The only ones
+reported are `propext`, `Classical.choice` and `Quot.sound`. The hypotheses
+on the input data are part of the statements and should be read alongside
+that report.
+
+## The jump lattice
+
+The declarations in this table belong to `Sieve.RootTower`.
 
 | Claim in the paper | Lean declarations | Scope |
 | --- | --- | --- |
@@ -36,6 +56,38 @@ graph. The probability model assumes these uniform independent choices.
 | Prefix and stopping rule | `all_ones_iff`, `row_gone_iff`, `walker_iff_mersenne`, `probability_run_iff` | A prefix of d ones says that two to the power d divides the length plus one. Immediate disappearance gives equality. The last theorem starts with the two exact probabilities at every live scale. |
 | Reversing the observations | `reverse_step`, `rebuild_eq`, `reconstruct` | Start at zero, double and add one at each reverse step. The result agrees with the reconstructed row. |
 | Links to §§1a and 10b | `next_reset`, `observed_gate_origins` | A prefix determines the next weighted drop. A complete run of positive length supplies the size hypothesis for the gate proof and identifies each origin uniquely. |
+
+## Polynomial rows and the stopping rule
+
+Pages 6–8 use nonnegative integer inputs. Write $m$ for the initial row
+length. A prefix of $d$ ones puts $m+1$ on the final axis of the
+full-period jump lattice. A complete run puts it at the **first positive
+point** there. For example, 7 and 47 both give three ones. Only the row
+of length 7 disappears immediately afterwards.
+
+| Passage | Lean source and declarations | Scope |
+| --- | --- | --- |
+| §1b, Proposition 1b | [Lines](lean/LatticeFiltration/Sieve/Lines.lean) · `axis_iff`, `first_iff`, `prefix_axis`, `complete_axis` | Axis membership is divisibility by $2^d$. The first positive coordinate is $2^d$. The last equivalence starts from the actual rational root readings. |
+| §1b, coefficient test | [Lines](lean/LatticeFiltration/Sieve/Lines.lean) · `parity_lattice` | For $r$ positive, $at^r+bt+c$ is always odd exactly when $c$ is odd and the coefficient pair belongs to the depth-one lattice. The family of polynomials is a choice. |
+| §1b, quadratic prefixes | [Polynomial](lean/LatticeFiltration/Sieve/Polynomial.lean) · `walker_prefix_iff`, `probability_iff`, `probability_prefix_iff`, `prefix_period` | For $N=n(t^2+t+c)$, divisibility gives the prefix and equality gives termination. The probability interpretation of the prefix applies at every live scale. |
+| §1b, lifting | [Polynomial](lean/LatticeFiltration/Sieve/Polynomial.lean) · `prefix_lift`, `prefix_exists`, `prefix_unique` and [Lines](lean/LatticeFiltration/Sieve/Lines.lean) · `two_residues` | For odd $c$ and positive depth, exactly one input residue of each parity gives the requested prefix. Each solution has a unique lift at the next depth. |
+| §1c, Euler's quadratic | [Polynomial](lean/LatticeFiltration/Sieve/Polynomial.lean) · `euler_not_power`, `euler_never_complete`, `euler_live_prefix` | The 63 input residues of $t^2+t+42$ miss the six powers of two modulo 63. At each positive depth either parity has a witness with a live row after the prefix. The witness may change with depth. |
+| §1c, three-term sum | [Repunit](lean/LatticeFiltration/Sieve/Repunit.lean) · `square_iff`, `listed_value`, `run_iff`, `listed_run`, `all_runs` | Completing the square gives the classical equation. The five pairs $(t,d)$ are $(0,1)$, $(1,2)$, $(2,3)$, $(5,5)$ and $(90,13)$. The proof covers $N=n(t^2+t+1)+s$ for every $0\le s\lt n$. |
+| §1c, prime lengths | [Repunit](lean/LatticeFiltration/Sieve/Repunit.lean) · `prime_values`, `all_primes` | Trial division and a bound on the smaller factor certify the four prime lengths 3, 7, 31 and 8191. Length 1 is excluded. |
+| §1c, cubic | [Cubic](lean/LatticeFiltration/Sieve/Cubic.lean) · `row_iff`, `probability_iff` and [Lines](lean/LatticeFiltration/Sieve/Lines.lean) · `four_terms` | For $t^3+t+1$ the only pairs are $(0,1)$, $(1,2)$ and $(3,5)$. The separate four-term sum $t^3+t^2+t+1$ factors as $(t+1)(t^2+1)$. |
+| Page 8, integer pairs | [Seven](lean/LatticeFiltration/Sieve/Seven.lean) · `P_succ`, `pair_add`, `pair_lift`, `classify` | Multiplication in the basis $1,\theta$ and lifting modulo powers of seven restrict the odd indices at least three with second coefficient $-1$ to 3, 5 and 13. |
+| Page 8, descent and conclusion | [Descent](lean/LatticeFiltration/Sieve/Descent.lean) · `pair_descent` and [Nagell](lean/LatticeFiltration/Sieve/Nagell.lean) · `pair_sign`, `ramanujan_nagell` | Norm descent forces the second coefficient to be a unit. Its sign at odd indices at least three is negative. The proof includes the even exponents and the small cases and covers every natural solution of $x^2+7=2^k$. |
+
+The two intermediate results `classification` and `prime_classification`
+take an explicit Ramanujan–Nagell premise. The final results `all_runs`
+and `all_primes` discharge it with `Sieve.Nagell.ramanujan_nagell`.
+The separate kernel calculation `classification_256` checks all depths
+through 256 without bounding $t$. The unrestricted proofs do not use
+that calculation.
+
+For Euler's quadratic and the cubic, the probability statements use
+$N=nF(t)$. The extension to the rest of the same plateau follows in the
+paper from the unchanged integer quotient and `probability_run_iff`.
 
 ## From single gates to a walker row
 
@@ -89,11 +141,58 @@ the claims.
 ## Other evidence
 
 - Lemma 2, the global ordering and the passage to the canonical filtration in Theorem 3, the survival criterion for the entire flag and Proposition 5 have written proofs.
-- Theorem 6 combines a written argument with a finite calculation. Page 19 includes executable code for all 1,113 mesh points. The verifier also checks the large-window margins and the rational recursion bounds.
+- Theorem 6 combines a written argument with a finite calculation. Page 22 includes executable code for all 1,113 mesh points. The verifier also checks the large-window margins and the rational recursion bounds.
 - Theorem 7 and Proposition 8 have written proofs. Neither uses the mesh calculation. The limits concern varying windows and depths, while Proposition 4a fixes the window.
 - Section 8 compares the derivations. Proposition 9 is a written identification of the ratio with a scaled Pearson divergence. The [observable replay](verify_observables.py) checks examples, both gate schedules, the complement test and the coherence comparison independently.
 - The Python replay checks one cycle at each depth from 1 through 12, 11 finite examples by direct bit differences and Gram projection, and two gains under refinement. The finite examples do not prove universal statements.
+- The observable replay also checks 12,000 coefficient and input combinations, both parities at depths 1 through 12 for each quadratic, the exclusion modulo 63, all three polynomial families through depth 256 by integer bracketing, trial division for four prime values and five levels of the recurrence modulo powers of seven.
 
 The formal statements concern the specified arithmetic models. The
 kernel does not certify the Python implementation, the interpretation of
 the stochastic model, priority, or every manuscript claim.
+
+
+## Article keys and proofs
+
+Each [article declaration](lean/LatticeFiltration/Claims.lean) states the
+hypotheses and conclusion in full. Select the key to open the corresponding
+page of the paper, the alias to see the statement, or the primary theorem
+to inspect the proof.
+
+| Article key | Lean alias | Primary theorem |
+| --- | --- | --- |
+| [coefficient-parity](root-tower.pdf#page=6) | [`sieve_coefficient_parity`](lean/LatticeFiltration/Claims.lean#L14) | [`Sieve.Lines.parity_lattice`](lean/LatticeFiltration/Sieve/Lines.lean#L21) |
+| [prefix-axis](root-tower.pdf#page=6) | [`sieve_prefix_axis`](lean/LatticeFiltration/Claims.lean#L21) | [`Sieve.Lines.prefix_axis`](lean/LatticeFiltration/Sieve/Lines.lean#L58) |
+| [first-axis](root-tower.pdf#page=6) | [`sieve_first_axis`](lean/LatticeFiltration/Claims.lean#L27) | [`Sieve.Lines.complete_axis`](lean/LatticeFiltration/Sieve/Lines.lean#L63) |
+| [mersenne-run](root-tower.pdf#page=4) | [`sieve_mersenne_run`](lean/LatticeFiltration/Claims.lean#L34) | [`Sieve.Walker.probability_run_iff`](lean/LatticeFiltration/Sieve/Walker.lean#L194) |
+| [prefix-lift](root-tower.pdf#page=6) | [`sieve_prefix_lift`](lean/LatticeFiltration/Claims.lean#L41) | [`Sieve.Polynomial.prefix_lift`](lean/LatticeFiltration/Sieve/Polynomial.lean#L42) |
+| [quadratic-residue](root-tower.pdf#page=6) | [`sieve_quadratic_residue`](lean/LatticeFiltration/Claims.lean#L48) | [`Sieve.Lines.two_residues`](lean/LatticeFiltration/Sieve/Lines.lean#L75) |
+| [euler-obstruction](root-tower.pdf#page=7) | [`sieve_euler_obstruction`](lean/LatticeFiltration/Claims.lean#L56) | [`Sieve.Polynomial.euler_not_power`](lean/LatticeFiltration/Sieve/Polynomial.lean#L127) |
+| [euler-live](root-tower.pdf#page=7) | [`sieve_euler_live`](lean/LatticeFiltration/Claims.lean#L61) | [`Sieve.Polynomial.euler_live_prefix`](lean/LatticeFiltration/Sieve/Polynomial.lean#L164) |
+| [square-reduction](root-tower.pdf#page=7) | [`sieve_square_reduction`](lean/LatticeFiltration/Claims.lean#L70) | [`Sieve.Repunit.square_iff`](lean/LatticeFiltration/Sieve/Repunit.lean#L26) |
+| [nagell-list](root-tower.pdf#page=8) | [`sieve_nagell_list`](lean/LatticeFiltration/Claims.lean#L76) | [`Sieve.Nagell.ramanujan_nagell`](lean/LatticeFiltration/Sieve/Nagell.lean#L50) |
+| [quadratic-runs](root-tower.pdf#page=7) | [`sieve_quadratic_runs`](lean/LatticeFiltration/Claims.lean#L83) | [`Sieve.Repunit.all_runs`](lean/LatticeFiltration/Sieve/Repunit.lean#L170) |
+| [quadratic-primes](root-tower.pdf#page=7) | [`sieve_quadratic_primes`](lean/LatticeFiltration/Claims.lean#L90) | [`Sieve.Repunit.all_primes`](lean/LatticeFiltration/Sieve/Repunit.lean#L176) |
+| [cubic-runs](root-tower.pdf#page=7) | [`sieve_cubic_runs`](lean/LatticeFiltration/Claims.lean#L96) | [`Sieve.Cubic.probability_iff`](lean/LatticeFiltration/Sieve/Cubic.lean#L84) |
+| [interval-gates](root-tower.pdf#page=19) | [`sieve_interval_gates`](lean/LatticeFiltration/Claims.lean#L104) | [`Sieve.Circuit.arbitrary_length`](lean/LatticeFiltration/Sieve/ShuklaVedula.lean#L520) |
+| [same-state](root-tower.pdf#page=20) | [`sieve_same_state`](lean/LatticeFiltration/Claims.lean#L111) | [`Sieve.Circuit.gate_density`](lean/LatticeFiltration/Sieve/ShuklaVedula.lean#L571) |
+| [complement-iff](root-tower.pdf#page=20) | [`sieve_complement_iff`](lean/LatticeFiltration/Claims.lean#L123) | [`Sieve.Complement.exact_length_iff`](lean/LatticeFiltration/Sieve/Complement.lean#L46) |
+| [four-terms](root-tower.pdf#page=7) | [`sieve_four_terms`](lean/LatticeFiltration/Claims.lean#L130) | [`Sieve.Lines.four_terms`](lean/LatticeFiltration/Sieve/Lines.lean#L71) |
+| [root-excess](root-tower.pdf#page=3) | [`sieve_root_excess`](lean/LatticeFiltration/Claims.lean#L136) | [`Sieve.Walker.recover_excess`](lean/LatticeFiltration/Sieve/Walker.lean#L132) |
+| [row-bit](root-tower.pdf#page=3) | [`sieve_row_bit`](lean/LatticeFiltration/Claims.lean#L144) | [`Sieve.MeanSquare.bit_eq`](lean/LatticeFiltration/Sieve/MeanSquare.lean#L179) |
+| [ones-prefix](root-tower.pdf#page=4) | [`sieve_ones_prefix`](lean/LatticeFiltration/Claims.lean#L149) | [`Sieve.Walker.all_ones_iff`](lean/LatticeFiltration/Sieve/Walker.lean#L41) |
+| [reverse-count](root-tower.pdf#page=4) | [`sieve_reverse_count`](lean/LatticeFiltration/Claims.lean#L155) | [`Sieve.Walker.reconstruct`](lean/LatticeFiltration/Sieve/Walker.lean#L75) |
+| [binary-reset](root-tower.pdf#page=5) | [`sieve_binary_reset`](lean/LatticeFiltration/Claims.lean#L162) | [`Sieve.RootTower.weightedJump_reset`](lean/LatticeFiltration/Sieve/RootTower.lean#L45) |
+| [integer-span](root-tower.pdf#page=3) | [`sieve_integer_span`](lean/LatticeFiltration/Claims.lean#L168) | [`Sieve.RootTower.jump_span_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L213) |
+| [period-mean](root-tower.pdf#page=5) | [`sieve_period_mean`](lean/LatticeFiltration/Claims.lean#L174) | [`Sieve.RootTower.integral_period_mean_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L317) |
+| [last-class](root-tower.pdf#page=5) | [`sieve_last_class`](lean/LatticeFiltration/Claims.lean#L180) | [`Sieve.RootTower.final_indicator_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L323) |
+| [project-pair](root-tower.pdf#page=10) | [`sieve_project_pair`](lean/LatticeFiltration/Claims.lean#L186) | [`Sieve.RootTower.schur_identity`](lean/LatticeFiltration/Sieve/RootTower.lean#L247) |
+| [parity-plane](root-tower.pdf#page=10) | [`sieve_parity_plane`](lean/LatticeFiltration/Claims.lean#L192) | [`Sieve.RootTower.parity_test_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L151) |
+| [refinement-gain](root-tower.pdf#page=11) | [`sieve_refinement_gain`](lean/LatticeFiltration/Claims.lean#L199) | [`Sieve.RootTower.refinement_difference`](lean/LatticeFiltration/Sieve/RootTower.lean#L340) |
+| [refinement-order](root-tower.pdf#page=11) | [`sieve_refinement_order`](lean/LatticeFiltration/Claims.lean#L207) | [`Sieve.RootTower.refinement_order`](lean/LatticeFiltration/Sieve/RootTower.lean#L361) |
+| [origin-labels](root-tower.pdf#page=18) | [`sieve_origin_labels`](lean/LatticeFiltration/Claims.lean#L215) | [`Sieve.Walsh.origin_bijection`](lean/LatticeFiltration/Sieve/Origins.lean#L159) |
+| [flag-success](root-tower.pdf#page=18) | [`sieve_flag_success`](lean/LatticeFiltration/Claims.lean#L224) | [`Sieve.Preparation.success`](lean/LatticeFiltration/Sieve/Preparation.lean#L106) |
+| [flag-state](root-tower.pdf#page=18) | [`sieve_flag_state`](lean/LatticeFiltration/Claims.lean#L230) | [`Sieve.Preparation.conditional_state`](lean/LatticeFiltration/Sieve/Preparation.lean#L113) |
+| [observed-origins](root-tower.pdf#page=20) | [`sieve_observed_origins`](lean/LatticeFiltration/Claims.lean#L239) | [`Sieve.Walker.observed_gate_origins`](lean/LatticeFiltration/Sieve/Walker.lean#L94) |
+| [walsh-readout](root-tower.pdf#page=21) | [`sieve_walsh_readout`](lean/LatticeFiltration/Claims.lean#L250) | [`Sieve.Preparation.conditional_readout`](lean/LatticeFiltration/Sieve/Preparation.lean#L178) |
+| [sieve-sign](root-tower.pdf#page=21) | [`sieve_sign`](lean/LatticeFiltration/Claims.lean#L258) | [`Sieve.Preparation.parity_readout`](lean/LatticeFiltration/Sieve/Preparation.lean#L214) |
