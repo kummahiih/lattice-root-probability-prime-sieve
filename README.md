@@ -7,19 +7,29 @@ binary digit. Recording the changes in that digit at successively
 halved graph sizes gives a lattice of integer signals. Which directions
 enter its canonical filtration first?
 
-## Start with the counter
+## How the walkers find a Mersenne length
 
-The lowest three bits return from `111` to `000` both at 7 to 8 and
-at 15 to 16. The drop is seven in both cases. The fourth bit separates
-those events. One predecessor is prime, the other composite.
+Follow arrival 5 as the graph shrinks from 35 to 17 to 8 to 4.
+The row has seven origins, then three, then one, then none.
+At each live step the two probability roots reveal one more retained
+origin than deleted origin. To reverse a step, double the count and
+add this extra origin. Starting from the empty row gives 0, 1, 3, 7.
 
-- **Page 2** explains how two walks give a bit and what the filtration measures.
-- **Page 4** shows how averaging over a complete counter cycle tests membership in the lattice. The drop is a Mersenne number.
-- **Page 7** proves the exact change in the final parity test when one more bit is read. An even split leaves the ratio unchanged. A five-to-one split takes it across the boundary in the second example.
-- **Pages 10–11** explain why the critical coefficient is one sixth and construct both outcomes at equality.
-- **Pages 12–13** compare the probability-root derivation with Ramanujan sums and identify the role of Pearson divergence.
-- **Pages 14–17** derive the flag and deterministic preparations, follow seven labels gate by gate and explain how a second Hadamard measurement reveals coherence.
-- **Pages 18–19** separate formal and written arguments and give the references.
+The [walker proof](lean/LatticeFiltration/Sieve/Walker.lean) shows that
+the rule works in both directions. After d readings of one, the row must
+disappear immediately for its initial length to equal two to the power d
+minus one. A row of length 23 also begins with three ones, but still has
+two origins at the next step. The rule detects both 7 and 15, so it
+characterizes Mersenne numbers without testing primality.
+
+- **Pages 2–3** explain how two walks give a bit and what the filtration measures.
+- **Page 4** derives the Mersenne length from the walks, including the stopping rule.
+- **Page 5** shows how averaging over a complete counter cycle tests membership in the lattice.
+- **Page 8** proves the exact change in the final parity test when one more bit is read. An even split leaves the ratio unchanged. A five-to-one split takes it across the boundary in the second example.
+- **Pages 11–12** explain why the critical coefficient is one sixth and construct both outcomes at equality.
+- **Pages 13–14** compare the probability-root derivation with Ramanujan sums and identify the role of Pearson divergence.
+- **Pages 15–18** derive the flag and deterministic preparations, follow seven labels gate by gate and explain how a second Hadamard measurement reveals coherence.
+- **Pages 19–20** separate formal and written arguments and give the references.
 
 The paper includes the definitions, proofs and finite enumeration.
 The worked chapter uses only Python's standard library and the included
@@ -52,7 +62,7 @@ lake env lean Audit.lean
 ```
 
 [RootTower.lean](lean/LatticeFiltration/Sieve/RootTower.lean) contains
-the lattice results. [Audit.lean](lean/Audit.lean) prints the axioms of the 80 public
+the lattice results. [Audit.lean](lean/Audit.lean) prints the axioms of the 106 public
 theorems. See the [claim map](CLAIM_MAP.md) for what each one proves.
 The complete filtration and asymptotic arguments are written proofs.
 

@@ -2,6 +2,7 @@ import LatticeFiltration.Sieve.RootTower
 import LatticeFiltration.Sieve.Preparation
 import LatticeFiltration.Sieve.Complement
 import LatticeFiltration.Sieve.ShuklaVedula
+import LatticeFiltration.Sieve.Walker
 
 #print axioms Sieve.RootTower.weightedJump_mod
 #print axioms Sieve.RootTower.mersenne_before_reset
@@ -88,3 +89,31 @@ import LatticeFiltration.Sieve.ShuklaVedula
 #print axioms Sieve.Circuit.from_gates
 #print axioms Sieve.Circuit.gate_density
 #print axioms Sieve.Circuit.gate_origins
+
+#print axioms Sieve.MeanSquare.row_excess
+#print axioms Sieve.MeanSquare.half_row
+#print axioms Sieve.MeanSquare.unpack_eq
+#print axioms Sieve.MeanSquare.mem_origins
+#print axioms Sieve.MeanSquare.origins_nodup
+#print axioms Sieve.MeanSquare.retained_iff
+#print axioms Sieve.MeanSquare.report_counts
+#print axioms Sieve.MeanSquare.pairs_length
+#print axioms Sieve.MeanSquare.report_root
+#print axioms Sieve.MeanSquare.bit_eq
+#print axioms Sieve.MeanSquare.pair_excess
+#print axioms Sieve.MeanSquare.readBits_eq
+#print axioms Sieve.MeanSquare.walker_reconstruction
+
+#print axioms Sieve.Walker.reverse_step
+#print axioms Sieve.Walker.rebuild_eq
+#print axioms Sieve.Walker.all_ones_iff
+#print axioms Sieve.Walker.row_gone_iff
+#print axioms Sieve.Walker.walker_iff_mersenne
+#print axioms Sieve.Walker.reconstruct
+#print axioms Sieve.Walker.next_reset
+#print axioms Sieve.Walker.observed_gate_origins
+#print axioms Sieve.Walker.probability_root
+#print axioms Sieve.Walker.recover_excess
+#print axioms Sieve.Walker.stationary_edge
+#print axioms Sieve.Walker.root_one_iff
+#print axioms Sieve.Walker.probability_run_iff
