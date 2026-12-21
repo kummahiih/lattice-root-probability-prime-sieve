@@ -1,4 +1,7 @@
 import LatticeFiltration.Sieve.RootTower
+import LatticeFiltration.Sieve.Preparation
+import LatticeFiltration.Sieve.Complement
+import LatticeFiltration.Sieve.ShuklaVedula
 
 #print axioms Sieve.RootTower.weightedJump_mod
 #print axioms Sieve.RootTower.mersenne_before_reset
@@ -20,3 +23,68 @@ import LatticeFiltration.Sieve.RootTower
 #print axioms Sieve.RootTower.final_indicator_iff
 #print axioms Sieve.RootTower.refinement_difference
 #print axioms Sieve.RootTower.refinement_order
+
+#print axioms Sieve.Walsh.mem_labels
+#print axioms Sieve.Walsh.labels_nodup
+#print axioms Sieve.Walsh.labels_length
+#print axioms Sieve.Walsh.sign_zero
+#print axioms Sieve.Walsh.complete_sum
+#print axioms Sieve.Walsh.punctured_sum
+
+#print axioms Sieve.Walsh.value_lt
+#print axioms Sieve.Walsh.value_zero
+#print axioms Sieve.Walsh.value_injective
+#print axioms Sieve.Walsh.value_surjective
+#print axioms Sieve.Walsh.mem_punctured
+#print axioms Sieve.Walsh.value_bijection
+#print axioms Sieve.Walsh.origin_parity
+#print axioms Sieve.Walsh.units_sign
+#print axioms Sieve.Walsh.origin_injective
+#print axioms Sieve.Walsh.origin_bijection
+
+#print axioms Sieve.Preparation.flag_involutive
+#print axioms Sieve.Preparation.had_vacuum
+#print axioms Sieve.Preparation.projected
+#print axioms Sieve.Preparation.masses
+#print axioms Sieve.Preparation.success
+#print axioms Sieve.Preparation.conditional_state
+#print axioms Sieve.Preparation.readout
+#print axioms Sieve.Preparation.nonzero_readout
+#print axioms Sieve.Preparation.supported_iff
+#print axioms Sieve.Preparation.prepared_origins
+#print axioms Sieve.Preparation.conditional_readout
+
+#print axioms Sieve.Preparation.parity_readout
+#print axioms Sieve.Complement.flip_length
+#print axioms Sieve.Complement.flip_twice
+#print axioms Sieve.Complement.flip_value
+#print axioms Sieve.Complement.allX_twice
+#print axioms Sieve.Complement.exact_length_iff
+#print axioms Sieve.Complement.flipped_amplitude
+#print axioms Sieve.Complement.flipped_mass
+#print axioms Sieve.Complement.same_state
+#print axioms Sieve.Complement.flipped_origins
+
+#print axioms Sieve.Circuit.bitLow
+#print axioms Sieve.Circuit.bitHigh
+#print axioms Sieve.Circuit.bitEnough
+#print axioms Sieve.Circuit.bitMinus
+#print axioms Sieve.Circuit.bitPlus
+#print axioms Sieve.Circuit.weight_cons
+#print axioms Sieve.Circuit.weight_dvd
+#print axioms Sieve.Circuit.bitIndependent
+#print axioms Sieve.Circuit.xs_initial
+#print axioms Sieve.Circuit.binary_expansion
+#print axioms Sieve.Circuit.spread_block
+#print axioms Sieve.Circuit.spread_full
+#print axioms Sieve.Circuit.pos_self
+#print axioms Sieve.Circuit.rotation_blocks
+#print axioms Sieve.Circuit.layer_step
+#print axioms Sieve.Circuit.finish
+#print axioms Sieve.Circuit.prepare_uniform
+#print axioms Sieve.Circuit.arbitrary_length
+#print axioms Sieve.Circuit.range_weight
+#print axioms Sieve.Circuit.mersenne_uniform
+#print axioms Sieve.Circuit.from_gates
+#print axioms Sieve.Circuit.gate_density
+#print axioms Sieve.Circuit.gate_origins

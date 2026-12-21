@@ -1,6 +1,7 @@
 {
   "lean": ["lean"],
   "checks": [
-    {"run": "verify_root_tower.py"}
+    {"run": "verify_root_tower.py"},
+    {"run": "verify_observables.py"}
   ]
 }

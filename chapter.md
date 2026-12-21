@@ -450,9 +450,284 @@ The jump columns are classical normalized Ramanujan sums. The question
 here is how their **integer span**, with multiplicities from the sieve,
 changes with the window. No inference about zeta zeros is needed.
 
+## 7. Why five to one changes the answer
+
+Imagine keeping every even event but hiding which even class it
+belongs to. The ratio of odd to even counts is then all we see.
+Revealing the classes adds a second piece of information. How far
+do their proportions depart from a complete binary cycle?
+
+Assume every class occurs. Among the $E=w_1+\cdots+w_d$ even
+events, the observed proportions are $q_i=w_i/E$. In a full
+cycle the corresponding proportions are $p_i=2^{-i}$ for
+$1\le i\lt d$ and $p_d=2^{1-d}$. The final class includes every
+higher power of two. Expanding the reciprocal recursion in Section 5
+gives $R(d)=w_0\sum_{i=1}^d p_i^2/w_i$. Since both sets of
+proportions sum to one, we can rewrite this as
+
+```math
+R(d)=\frac{w_0}{E}\left(1+\chi^2(p\Vert q)\right),
+\qquad \chi^2(p\Vert q)=\sum_{i=1}^d\frac{(p_i-q_i)^2}{q_i}.
+```
+
+This is Pearson's divergence with the **observed** proportion in
+the denominator. A scarce class can therefore have a large effect.
+The loss of information when classes are merged is studied by
+[Sason](https://doi.org/10.3390/e21101022).
+
+In the window with 14 odd and six even events, a complete cycle
+predicts an even split within the six. We see five and one.
+
+```pycon
+>>> from fractions import Fraction
+>>> cycle = (Fraction(1, 2), Fraction(1, 2))
+>>> observed = (Fraction(5, 6), Fraction(1, 6))
+>>> chi2 = sum((p-q)**2/q for p, q in zip(cycle, observed))
+>>> before = Fraction(14, 6)
+>>> before, chi2, before * (1 + chi2)
+(Fraction(7, 3), Fraction(4, 5), Fraction(21, 5))
+
+```
+
+The imbalance alone pushes the ratio past 4 and splits the final pair.
+
+## 8. Prepare a walker row by measuring one flag
+
+Return to one walker. At graph size 35, condition on arrival at 5
+along an eligible edge. The possible origins are
+$1,10,15,20,25,30,35$. Every edge had equal probability, so each
+origin now has probability $1/7$. Label the hub by 1 and each larger
+multiple $hn$ by $h$. The labels are precisely the three-bit words
+except `000`.
+
+More generally let $P=2^d$ and choose a row with
+$m=\lfloor N/n\rfloor=P-1$. We can encode its labels in a quantum
+state. The symbol $\lvert h\rangle$ denotes the binary label $h$.
+Choose all amplitudes positive, giving
+
+```math
+\lvert\psi_d\rangle=\frac{1}{\sqrt m}\sum_{h=1}^m\lvert h\rangle.
+```
+
+The squared amplitudes reproduce the walker probabilities. Their
+relative phases are a choice we make when preparing the state.
+Ordinary walker samples leave those phases unspecified.
+
+1. Start with $d$ data qubits and one extra qubit called a flag, all set to zero.
+2. Apply a Hadamard gate to each data qubit. Every word has amplitude $1/\sqrt P$.
+3. Reversibly flip the flag when the data word is nonzero.
+4. Measure only the flag. Keep the data on outcome 1 and restart on 0.
+
+The accepted words keep their relative amplitudes. Renormalizing
+gives the state above by the [measurement rule in de Wolf's notes](https://arxiv.org/pdf/1907.09415v6#page=20).
+The success probability is $m/P$.
+
+```pycon
+>>> def success(d):
+...     return Fraction(2**d - 1, 2**d)
+>>> success(3), 1 / success(3), success(4)
+(Fraction(7, 8), Fraction(8, 7), Fraction(15, 16))
+
+```
+
+The seven-label case needs $8/7$ attempts on average. The same
+procedure works for 15 labels even though 15 is composite.
+
+## 9. Prepare the same state without retries
+
+[Shukla and Vedula, Algorithm 1](https://arxiv.org/pdf/2306.11747v2#page=4)
+prepares a uniform state on labels 0 through $m-1$. Here is its
+specialization to $m=2^d-1$. Number the qubits from $q_0$ at the
+units bit. Starting with zeros, flip $q_1$ through $q_{d-1}$ with
+Pauli $X$ gates. This gives label $P-2$.
+
+At stage $r$, each label still to be split carries $2^{d-r}-1$ units of
+probability, one unit being $1/m$. The rotation leaves one unit
+in place and the Hadamard divides the rest equally between two
+new labels. For $r=0,\ldots,d-2$ use two gates in order.
+
+1. Rotate $q_{r+1}$ about the $y$ axis by $\theta_r=-2\arccos(1/\sqrt{2^{d-r}-1})$. At $r=0$ always rotate. Later rotate only when $q_r=0$.
+2. Apply a Hadamard to $q_r$ only when $q_{r+1}=0$.
+
+For seven labels, start at `110`. The angles are
+$-2\arccos(1/\sqrt{7})$ and $-2\arccos(1/\sqrt{3})$.
+Track probabilities in units of $1/7$.
+
+| After | Labels with nonzero mass | Units per label, in order |
+| --- | --- | --- |
+| Initial flips | 6 | 7 |
+| Rotation on $q_1$ | 4, 6 | 6, 1 |
+| Hadamard on $q_0$ | 4, 5, 6 | 3, 3, 1 |
+| Controlled rotation on $q_2$ | 0, 1, 4, 5, 6 | 2, 2, 1, 1, 1 |
+| Hadamard on $q_1$ | 0 through 6 | 1 each |
+
+Whenever the rotation is enabled its input bit is 1. The output
+amplitudes for 0 and 1 are $-\sin(\theta_r/2)$ and $\cos(\theta_r/2)$, both
+positive. Each enabled Hadamard splits a zero bit into two positive
+terms. Thus all seven final amplitudes have the same phase.
+
+**Switch to the walker labels.** Flip all $d$ bits.
+This sends $j$ to $P-1-j$, reversing the order and giving exactly
+1 through $m$. For $d=1$ the two-gate loop is empty.
+
+For the converse, keep the width $d$ fixed and take any
+$1\le m\lt P$. Flipping all $d$ bits sends labels 0 through $m-1$
+to labels $P-m$ through $P-1$. The lowest output is 1 exactly when
+$m=P-1$. With three bits we can see the difference between six
+labels and seven.
+
+```pycon
+>>> def complement(m, d):
+...     return [(2**d - 1) ^ j for j in range(m)]
+>>> complement(6, 3), complement(7, 3)
+([7, 6, 5, 4, 3, 2], [7, 6, 5, 4, 3, 2, 1])
+>>> all((sorted(complement(m, d)) == list(range(1, m+1)))
+...     == (m == 2**d - 1) for d in range(1, 7) for m in range(1, 2**d))
+True
+
+```
+
+This restriction concerns the final full complement. The original
+preparation algorithm also handles lengths outside this family.
+
+### Why the gates work for any positive length
+
+The input is one basis state, $\lvert 0\rangle$ on the whole
+register. How do the gates create equal amplitudes when the binary
+expansion of $m$ has gaps? Write down the positions of its one
+bits in increasing order. Flip all those bits except the lowest,
+at position $\ell$. Apply Hadamards below $\ell$ to create the
+first block of $2^\ell$ labels.
+
+**Ten labels.** For $10=2^1+2^3$, flip $q_3$ and apply a Hadamard
+to $q_0$. Labels 8 and 9 now each have probability $1/2$. Rotate
+$q_3$ by $-2\arccos\sqrt{2/10}$. Each label keeps a fifth of
+its probability. The rest goes to labels 0 and 1. When $q_3=0$,
+apply Hadamards to $q_1$ and $q_2$. Each of the two lower labels
+now contributes to four labels. The gap between positions 1 and 3
+explains why this step needs two Hadamards.
+
+```pycon
+>>> kept = Fraction(1, 2) * Fraction(2, 10)
+>>> moved = Fraction(1, 2) - kept
+>>> kept, moved, moved / 4
+(Fraction(1, 10), Fraction(2, 5), Fraction(1, 10))
+>>> [moved / 4] * 8 + [kept] * 2 == [Fraction(1, 10)] * 10
+True
+
+```
+
+**The same step repeats.** Suppress the common factor $1/\sqrt m$,
+so the desired amplitude on each label is 1. At position $\ell$
+write $a=2^\ell$, let $b$ be the sum of the higher powers in $m$
+and let $e$ be the sum of the lower ones. Thus $m=b+a+e$.
+
+The proof tracks $a$ labels starting at $b$, each with amplitude
+$\sqrt{(a+b)/a}$. The next $e$ labels already have amplitude 1.
+All other amplitudes vanish. The initial flips and Hadamards give
+this pattern with $e=0$.
+
+If the next set bit is $k$, rotate $q_k$ with
+$c=\sqrt{a/(a+b)}$ and $s=\sqrt{b/(a+b)}$. The angle is
+$\theta=-2\arccos c$. The first rotation is unconditional. Later
+rotations require $q_\ell=0$. The $a$ labels starting at $b$ have
+this bit clear. The next $e$ have it set, since $e\lt a$, so the
+finished labels stay put. In order of target bit 0 then 1, the
+rotation and Hadamard act on amplitude pairs by
+
+```math
+R_y(\theta)(x,y)=(cx+sy,-sx+cy),
+\qquad H(x,y)=\frac{1}{\sqrt{2}}(x+y,x-y).
+```
+
+At each of the $a$ positions, only the input with $q_k=1$ is
+occupied. Putting $x=0$ and $y=\sqrt{(a+b)/a}$ in the rotation
+leaves amplitude 1 there and gives amplitude $\sqrt{b/a}$ to
+the label $2^k$ places lower.
+When $q_k=0$, Hadamards from $q_\ell$ through $q_{k-1}$ spread that
+lower block over $2^k$ labels starting at $b-2^k$. Each now has
+amplitude $\sqrt{b/2^k}$. This is the same pattern with $k$ as
+the new position and $e+a$ finished labels. At the highest set bit
+$b=0$, so all $m$ amplitudes are 1. Restoring the common factor
+gives the desired state.
+
+### What the formal proof checks
+
+The Lean model represents each unnormalized amplitude by a list
+of signed square roots of nonnegative rational numbers. The list means their
+sum. An empty list means zero. The initial list at label zero
+represents $\sqrt m$, and every other list starts empty. The $X$ gate
+swaps lists. Each rotation or Hadamard scales terms, keeps or
+reverses their signs according to the matrix entries above, and
+concatenates lists to add amplitudes.
+
+In `ShuklaVedula.lean`,
+[`prepare_uniform`](lean/LatticeFiltration/Sieve/ShuklaVedula.lean#L500) proves that each
+output list on labels 0 through $m-1$ contains exactly one positive
+unit term and every other list is empty. The proof derives the
+uniform state from the gates.
+For $m=2^d-1$, [`from_gates`](lean/LatticeFiltration/Sieve/ShuklaVedula.lean#L558) checks that
+after all $d$ flips, each signed amplitude numerator agrees with
+the accepted branch in [Preparation.lean](lean/LatticeFiltration/Sieve/Preparation.lean).
+In `Complement.lean`, [`same_state`](lean/LatticeFiltration/Sieve/Complement.lean#L87)
+compares the two normalized states. The equality includes the entries
+of the density matrix between different labels, which record their
+coherence.
+
+## 10. Read the sieve sign through interference
+
+Return to the row with $m=P-1$ and labels 1 through $m$.
+Apply a Hadamard to each prepared data qubit. For an output mask $s$,
+take the parity $s\cdot h$ of the bits that are 1 in both words.
+The amplitude is the [Walsh sum of Bouyukliev and coauthors, equation (3)](https://arxiv.org/pdf/1809.07090#page=5)
+divided by $\sqrt{mP}$.
+
+```math
+W(s)=\sum_{h=1}^{P-1}(-1)^{s\cdot h},
+\qquad \Pr(s)=\frac{W(s)^2}{mP}.
+```
+
+At zero every contribution is positive, giving probability $m/P$.
+For any other mask, temporarily include label zero. Flipping one selected bit pairs
+opposite signs. Removing zero then takes away a single $+1$.
+Every nonzero mask therefore has probability $1/(mP)$.
+
+```pycon
+>>> def walsh(s, d):
+...     return sum((-1)**((s & h).bit_count()) for h in range(1, 2**d))
+>>> coefficients = [walsh(s, 3) for s in range(8)]
+>>> coefficients
+[7, -1, -1, -1, -1, -1, -1, -1]
+>>> law = [Fraction(x*x, 7*8) for x in coefficients]
+>>> law[0], law[1], sum(law)
+(Fraction(7, 8), Fraction(1, 56), Fraction(1, 1))
+
+```
+
+The units mask counts even labels positively and odd labels negatively.
+Since $n$ is odd, each label has its origin's parity. This recovers
+the signed count from the original two walkers.
+
+```math
+W(1)=D-R=-L_N(\sqrt{q_{RR}}-\sqrt{q_{DD}})=-1.
+```
+
+The measurement gives the squared magnitude. The sign follows from
+our phase choice and the counts. A random mixture of the same seven
+basis labels would give probability $1/8$ at every mask. Observing
+$7/8$ at zero instead shows what the shared phase contributes.
+
+### Further checks and reading
+
 [Lean](lean/LatticeFiltration/Sieve/RootTower.lean) checks the
 binary reset, the full-period mean test, the recursive congruence,
 the local pair test, the metric identity and the change in the ratio.
 The global filtration and limiting arguments are written proofs.
 Run the finite part of the window estimate separately with
 `python -I -S -B verify_root_tower.py`. See the [verification record](CLAIM_MAP.md).
+
+The [observable checks](verify_observables.py) repeat the Pearson
+and Walsh calculations and test the gates using exact arithmetic. Run
+`python -I -S -B verify_observables.py` from the directory containing
+the script. The [literature guide](literature.md) connects these calculations
+to the original papers.

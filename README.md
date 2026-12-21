@@ -1,6 +1,6 @@
 # Canonical filtrations of dyadic sieve probability roots
 
-[Paper draft](root-tower.pdf) · [LaTeX source](root-tower.tex) · [Worked chapter](chapter.md) · [Claim map](CLAIM_MAP.md) · [References](references.bib)
+[Paper draft](root-tower.pdf) · [LaTeX source](root-tower.tex) · [Worked chapter](chapter.md) · [Claim map](CLAIM_MAP.md) · [Literature study](literature.md) · [BibTeX](references.bib)
 
 A difference of square roots of two arrival probabilities reads one
 binary digit. Recording the changes in that digit at successively
@@ -17,10 +17,27 @@ those events. One predecessor is prime, the other composite.
 - **Page 4** shows how averaging over a complete counter cycle tests membership in the lattice. The drop is a Mersenne number.
 - **Page 7** proves the exact change in the final parity test when one more bit is read. An even split leaves the ratio unchanged. A five-to-one split takes it across the boundary in the second example.
 - **Pages 10–11** explain why the critical coefficient is one sixth and construct both outcomes at equality.
+- **Pages 12–13** compare the probability-root derivation with Ramanujan sums and identify the role of Pearson divergence.
+- **Pages 14–17** derive the flag and deterministic preparations, follow seven labels gate by gate and explain how a second Hadamard measurement reveals coherence.
+- **Pages 18–19** separate formal and written arguments and give the references.
 
 The paper includes the definitions, proofs and finite enumeration.
 The worked chapter uses only Python's standard library and the included
 [verifier](verify_root_tower.py). The Lean project is independent of Python.
+
+## From the gates to the sieve
+
+[Shukla and Vedula](https://doi.org/10.1007/s11128-024-04258-4)
+prepare a uniform interval. The [Lean proof](lean/LatticeFiltration/Sieve/ShuklaVedula.lean)
+starts with the all-zero register and applies their gates. For seven
+labels the interval omits 111. Flipping all three bits moves the
+omission to 000, leaving precisely the origins of the walker row.
+This works for any Mersenne length, including composite lengths.
+
+- `prepare_uniform` proves the interval result for an increasing list of set bits. `arbitrary_length` covers every positive size.
+- `from_gates` verifies the signed amplitudes after the final flips. `gate_density` and `gate_origins` check coherence and the correspondence with the graph.
+- [Complement.lean](lean/LatticeFiltration/Sieve/Complement.lean) proves the converse for a full complement at fixed width.
+- [Preparation.lean](lean/LatticeFiltration/Sieve/Preparation.lean) checks the alternative flag circuit and its readout. The zero-mask probability is 7/8 in the example, compared with 1/8 for an incoherent mixture.
 
 ## Check the formal results
 
@@ -30,12 +47,12 @@ The project uses the Lean standard library with no third-party packages.
 ```bash
 cd lean
 lake build
-lake env leanchecker -v LatticeFiltration.Sieve.RootTower
+lake env leanchecker -v LatticeFiltration
 lake env lean Audit.lean
 ```
 
 [RootTower.lean](lean/LatticeFiltration/Sieve/RootTower.lean) contains
-the proofs. [Audit.lean](lean/Audit.lean) prints the axioms of the 20 public
+the lattice results. [Audit.lean](lean/Audit.lean) prints the axioms of the 80 public
 theorems. See the [claim map](CLAIM_MAP.md) for what each one proves.
 The complete filtration and asymptotic arguments are written proofs.
 
@@ -46,13 +63,19 @@ From the top level, using Python 3.10 or later, run
 ```bash
 python -I -S -B verify_root_tower.py > /tmp/roots-replay.txt
 diff -u expected-output.txt /tmp/roots-replay.txt
+python -I -S -B verify_observables.py > /tmp/observables.txt
+diff -u expected-observables.txt /tmp/observables.txt
 python -S -B -m doctest -v chapter.md
 ```
 
 The [expected output](expected-output.txt) covers 8,190 binary increments,
 1,113 points in the finite part of the window bound, 11 Gram matrices and
-two comparisons across depths. The [replay manifest](certxiv.json) selects
-the Lean project and Python verifier explicitly.
+two comparisons across depths. The [second replay](verify_observables.py)
+checks 13 Pearson examples, interval preparations for lengths 1 through
+255, all 502 length and width pairs through eight bits, and both routes
+through eleven bits. Compare the [recorded output](expected-observables.txt).
+The [replay manifest](certxiv.json) selects the Lean project and both
+Python scripts.
 
 ## Build the paper
 
