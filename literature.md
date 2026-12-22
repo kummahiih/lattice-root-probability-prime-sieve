@@ -1,6 +1,6 @@
 # How the sieve lattice fits the literature
 
-[Paper](root-tower.pdf) · [BibTeX references](references.bib)
+[Paper](revision/root-tower.pdf) · [BibTeX references](references.bib)
 
 A three-bit counter has eight readings. Over one cycle, its four kinds
 of jumps occur 4, 2, 1 and 1 times. In the forty-event sieve window
@@ -27,6 +27,18 @@ step function follows from [Bellemare, Langlois and Ransford, equation (1)](http
 by taking their index 2, inverting the argument and multiplying by two.
 The present experiment records a separate coordinate for each row and
 event, including simultaneous events in different rows.
+
+## What changes if the normalization is withheld?
+
+[Chapter CC](https://github.com/kummahiih/python-lattice-filtration-equations/blob/1d5c59f7a5b172d2d20927131c1d4a2652ac4830/doc/filtration-words.md)
+assigns disjoint ticket coordinates and a unit offset to each marked
+axis. [Chapter CCI](https://github.com/kummahiih/python-lattice-filtration-equations/blob/1d5c59f7a5b172d2d20927131c1d4a2652ac4830/doc/population-counts.md)
+clears reduced denominators and uses a metric reading or an unlabelled
+count to select a multiple. Section 4a applies this calculation to the
+walker reports and separates the row excess test from the full graph
+equations. The diagonal model explains the power of a squared length.
+The quotient metric in the dyadic jump lattice comes from projecting
+the coupled signal columns, as in Sections 2–4.
 
 ## A classical signal with integer restrictions
 

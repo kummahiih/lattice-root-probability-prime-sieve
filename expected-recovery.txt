@@ -1,0 +1,7 @@
+Populations 1 to 12: 1819 disjoint count triples, 1537 root triples. All scales, counts and ticket readings agree.
+Capacity, marks, exact powers and divisibility checked. An unmarked squared length 5 fits both 14 and 28 tickets.
+Cutoffs 3 to 100, every live odd arrival from 3: 1718 reciprocal recoveries, 732 zero gaps.
+N=12, D7 R7 R5 D5: B=46, c=(0, 1, 1, 1), u=43. Squared length 2 or the gap at 7 selects 46.
+N=12, arrival 3: equal roots 1/23. Squared quotient covolume 9 selects 46. Only cutoff 12 matches through 100.
+Arrival 5 alone: N=12 and 20 both give roots 1/46 with masses 46 and 92. An odd candidate 5 cannot be a degree sum.
+All checks passed.

@@ -1,6 +1,6 @@
 # Which sieve probability roots enter the lattice first?
 
-[Paper](root-tower.pdf) · [LaTeX source](root-tower.tex) · [Claim map](CLAIM_MAP.md) · [Python checks](verify_root_tower.py) · [Lean proofs](lean/LatticeFiltration/Sieve/RootTower.lean)
+[Paper](revision/root-tower.pdf) · [LaTeX source](revision/root-tower.tex) · [Claim map](CLAIM_MAP.md) · [Python checks](verify_root_tower.py) · [Lean proofs](lean/LatticeFiltration/Sieve/RootTower.lean)
 
 How can two probabilities tell us when a binary counter resets?
 The square roots recover the last digit of a count. Halve the graph
@@ -184,6 +184,66 @@ has disappeared at that point fixes the length exactly.
 In [Walker.lean](lean/LatticeFiltration/Sieve/Walker.lean), `all_ones_iff` gives the
 fixed-prefix result and `walker_iff_mersenne` includes the stopping
 condition.
+
+### What if the degree sum was lost?
+
+The previous calculation uses the number of oriented edges at each
+cutoff. Now keep the two exact roots at just one arrival. Use the same
+enumeration to reconstruct the observations.
+
+```pycon
+>>> from fractions import Fraction
+>>> def exact_roots(N, n):
+...     L, _, rr, dd, _ = walker_row(N, n)
+...     return Fraction(isqrt(rr), L), Fraction(isqrt(dd), L)
+>>> r7, d7 = exact_roots(12, 7)
+>>> r5, d5 = exact_roots(12, 5)
+>>> d7, r7, r5, d5
+(Fraction(0, 1), Fraction(1, 46), Fraction(1, 46), Fraction(1, 46))
+>>> 1 / (r7 - d7)
+Fraction(46, 1)
+
+```
+
+As a uniform experiment, these four disjoint labels permit populations
+$46k$, counts $(0,k,k,k)$ and $43k$ unlabelled outcomes. A stationary
+sieve row can have only zero or one extra retained origin. At arrival 7
+the gap is positive, so multiplying it by the population must give one.
+This forces $k=1$.
+
+Now keep only arrival 3. Both roots reduce to the same fraction.
+
+```pycon
+>>> from math import lcm
+>>> pair = exact_roots(12, 3)
+>>> pair
+(Fraction(1, 23), Fraction(1, 23))
+>>> B = lcm(*(p.denominator for p in pair))
+>>> B, tuple(B*p for p in pair)
+(23, (Fraction(1, 1), Fraction(1, 1)))
+>>> Q = 9
+>>> L = isqrt(Q)
+>>> L*L == Q, B*(L-1)
+(True, 46)
+>>> exact_roots(12, 5) == exact_roots(20, 5)
+True
+>>> [walker_row(N, 5)[0] for N in (12, 20)]
+[46, 92]
+
+```
+
+Here the extra datum $Q$ is the squared quotient covolume of a
+two-axis ticket block. Its Gram matrix is $L I_2$, so $L^2=Q$.
+Subtract the unit offset to recover two tickets on each axis.
+Each primitive count is one, so the scale is two. Section 4a also
+shows why the graph equations force cutoff 12 for arrival 3.
+Arrival 5 illustrates why this conclusion depends on the data.
+
+In the weighted jump lattice below, the projected lengths come
+from a different Gram matrix. Proposition 5 uses the event total
+and the ordered quotient volumes in the regime of Corollary 4.
+The [independent replay](verify_recovery.py) tests the two readings
+of a ticket block, unlabelled counts and incompatible measurements.
 
 ### Why a Mersenne number appears
 
@@ -592,7 +652,7 @@ $w_i$ is at least the sum of all later weights. At scale $y=X/2^i$,
 any eligible odd row $n\lt y$ can have at most one excess even
 cofactor. Match it to $n+2\lfloor y/2\rfloor$, an eligible odd row
 strictly between $y$ and $2y$ with just one odd cofactor. This injection
-is the counting step behind the [full proof](root-tower.pdf).
+is the counting step behind the [full proof](revision/root-tower.pdf).
 
 **When does the original pair survive?** We want the contrasts
 $J_{d-1},\ldots,J_1$ to enter in that order, leaving $J_0$ and $F$
@@ -726,7 +786,7 @@ The reason is that the ratio approaches
 $1+1/(2c)$. The contribution from the rare full resets is $1/(2c)$.
 Equating the limit to 4 gives $c=1/6$. At equality the integer
 endpoints can decide the outcome. The
-[paper](root-tower.pdf) derives the constant and
+[paper](revision/root-tower.pdf) derives the constant and
 exhibits both possibilities at equality.
 
 The jump columns are classical normalized Ramanujan sums. The question

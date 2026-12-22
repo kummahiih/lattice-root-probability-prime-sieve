@@ -1,7 +1,7 @@
 import LatticeFiltration.Sieve.Lines
 import LatticeFiltration.Sieve.Cubic
 import LatticeFiltration.Sieve.Repunit
-
+import LatticeFiltration.Sieve.Recovery
 /-!
 Named statements for the article. Each entry has a stable, fully qualified
 name at the top level, the precise hypotheses and a proof term from the
@@ -263,3 +263,64 @@ theorem sieve_sign (N n d : Nat) (hn : 3 ≤ n) (odd : n % 2 = 1)
     row.Nodup ∧ (∀ i, i ∈ row ↔ eligible N n i) ∧
       had (d+1) (branch (d+1) true) (true :: zeroWord d) = D - R ∧ D - R = -1 :=
   Sieve.Preparation.parity_readout N n d hn odd count
+
+-- population-family
+open LatticeFiltration.PopulationCounts in
+theorem sieve_population_family (ps : List Root) (M U : Nat) :
+    (0 < M ∧ Fits ps M ∧ total ps M + U = M) ↔
+    total ps (base ps) ≤ base ps ∧
+      ∃ s > 0, M = base ps * s ∧ U = (base ps - total ps (base ps)) * s :=
+  LatticeFiltration.PopulationCounts.unlabelled_iff ps M U
+
+-- primitive-counts
+open LatticeFiltration.PopulationCounts in
+theorem sieve_primitive_counts (ps : List Root) (g : Nat) (hg : g ∣ base ps)
+    (hc : ∀ p ∈ ps, g ∣ count p (base ps)) : g = 1 :=
+  Sieve.Recovery.primitive ps g hg hc
+
+-- scale-reading
+open LatticeFiltration.PopulationCounts in
+theorem sieve_scale_reading (c n s : Nat) :
+    (0 < s ∧ c * s = n) ↔
+    (c = 0 ∧ n = 0 ∧ 0 < s) ∨ (0 < c ∧ 0 < n ∧ c ∣ n ∧ s = n / c) :=
+  LatticeFiltration.PopulationCounts.reading_iff c n s
+
+-- ticket-quotient
+open Sieve.Recovery in
+theorem sieve_ticket_quotient (c k r Q : Nat) (hr : 0 < r) :
+    (0 < k ∧ (1 + c*k)^r = Q) ↔
+    ∃ L : Nat, L^r = Q ∧ (∀ t : Nat, t^r = Q → t = L) ∧
+      ((c = 0 ∧ L = 1 ∧ 0 < k) ∨ (0 < c ∧ 1 < L ∧ c ∣ (L-1) ∧ k = (L-1) / c)) :=
+  Sieve.Recovery.quotient_iff c k r Q hr
+
+-- pair-scale
+open LatticeFiltration.PopulationCounts in
+theorem sieve_pair_scale (ps : List Root) (r d : Root) (hr : r ∈ ps) (hd : d ∈ ps)
+    (k : Nat) (hk : 0 < k) :
+    (count r (base ps * k) = count d (base ps * k) ∨
+     count r (base ps * k) = count d (base ps * k) + 1) ↔
+    count r (base ps) = count d (base ps) ∨
+      (count r (base ps) = count d (base ps) + 1 ∧ k = 1) :=
+  Sieve.Recovery.pair_scale_iff ps r d hr hd k hk
+
+-- root-gap
+open Sieve.MeanSquare Sieve.Walker in
+theorem sieve_root_gap (N n L : Nat) (hn : 3 ≤ n) (ho : n % 2 = 1)
+    (hL : 0 < L) (x y : Rat)
+    (hx : isRoot (pairProbability (joint N n true true) L) x)
+    (hy : isRoot (pairProbability (joint N n false false) L) y) :
+    (x = y ↔ N / n % 2 = 0) ∧ (y < x ↔ N / n % 2 = 1) ∧
+      (y < x → (L : Rat) = 1 / (x - y)) :=
+  Sieve.Recovery.row_recovery N n L hn ho hL x y hx hy
+
+-- arrival-three
+open Sieve.Recovery in
+theorem sieve_arrival_three (N : Nat) (h : observed N 3 (1/23) (1/23)) : N = 12 :=
+  Sieve.Recovery.arrival_three_unique N h
+
+-- tied-pair
+open Sieve.Recovery in
+theorem sieve_tied_pair :
+    degreeSum 12 = 46 ∧ degreeSum 20 = 92 ∧
+    observed 12 5 (1/46) (1/46) ∧ observed 20 5 (1/46) (1/46) :=
+  Sieve.Recovery.ambiguous_five
