@@ -1,11 +1,29 @@
 # Canonical filtrations of dyadic sieve probability roots
 
-[Paper](root-tower.pdf) · [LaTeX source](root-tower.tex) · [Worked chapter](chapter.md) · [Claim map](CLAIM_MAP.md) · [Literature study](literature.md) · [BibTeX](references.bib)
+**Published v2** · [certXiv:2612.00136v2](https://certxiv.org/abs/certxiv:2612.00136v2) · [Zenodo v2](https://doi.org/10.5281/zenodo.25516844) · [Published PDF](root-tower.pdf)
 
-A difference of square roots of two arrival probabilities reads one
+[Revision draft](revision/root-tower.pdf) · [LaTeX source](revision/root-tower.tex) · [Revision summary](revision/README.md) · [Worked chapter](chapter.md) · [Claim map](CLAIM_MAP.md) · [Literature study](literature.md) · [BibTeX](references.bib)
+
+In edge units the difference of two probability roots reads one
 binary digit. Recording the changes in that digit at successively
 halved graph sizes gives a lattice of integer signals. Which directions
 enter its canonical filtration first?
+
+## Which counts survive without the degree sum?
+
+[Section 4a](revision/root-tower.pdf#page=13) asks what can be recovered
+from the roots alone. A uniform experiment with disjoint labels admits
+every positive multiple of its primitive population. A marked ticket
+length for a positive count or a known positive unlabelled count can
+fix the scale. In a sieve, a positive difference of roots already gives
+the reciprocal of the degree sum.
+
+Equal roots require more care. At arrival 3 two roots of 1/23 force
+cutoff 12 among divisibility graphs. At arrival 5 two roots of 1/46
+fit both cutoffs 12 and 20. Try the [worked example](chapter.md#what-if-the-degree-sum-was-lost)
+or inspect the [proofs](CLAIM_MAP.md#exact-populations-and-the-sieve-gap).
+Proposition 5 continues to recover jump-class counts from the ordered
+quotient volumes and the event total under Corollary 4.
 
 ## How the walkers find a Mersenne length
 
@@ -27,10 +45,11 @@ characterizes Mersenne numbers without testing primality.
 - **Page 5** shows how averaging over a complete counter cycle tests membership in the lattice.
 - **Pages 6–8** derive the polynomial examples and prove the five solutions of the classical equation.
 - **Page 11** proves the exact change in the final parity test when one more bit is read. An even split leaves the ratio unchanged. A five-to-one split takes it across the boundary in the second example.
-- **Pages 14–15** explain why the critical coefficient is one sixth and construct both outcomes at equality.
-- **Pages 16–17** compare the probability-root derivation with Ramanujan sums and identify the role of Pearson divergence.
-- **Pages 18–21** derive the flag and deterministic preparations, follow seven labels gate by gate and explain how a second Hadamard measurement reveals coherence.
-- **Pages 22–23** separate formal and written arguments and give the references.
+- **Pages 12–14** distinguish two inverse problems, one for jump classes and one for the original experiment.
+- **Pages 16–17** explain why the critical coefficient is one sixth and construct both outcomes at equality.
+- **Pages 18–19** compare the probability-root derivation with Ramanujan sums and identify the role of Pearson divergence.
+- **Pages 20–23** derive the flag and deterministic preparations, follow seven labels gate by gate and explain how a second Hadamard measurement reveals coherence.
+- **Pages 24–25** separate formal and written arguments and give the references.
 
 The paper includes the definitions, proofs and finite enumeration.
 The worked chapter uses only Python's standard library and the included
@@ -74,6 +93,10 @@ This works for any Mersenne length, including composite lengths.
 
 ## Check the formal results
 
+For a single local check, run `sh verify_revision.sh` from the top level.
+It also runs the arithmetic replays and compares a fresh PDF with the draft.
+See the [build environment](revision/README.md#sources-and-checks) for byte reproduction.
+
 Use the version in [lean/lean-toolchain](lean/lean-toolchain).
 The project uses the Lean standard library with no third-party packages.
 
@@ -85,8 +108,8 @@ lake env lean Audit.lean
 ```
 
 [RootTower.lean](lean/LatticeFiltration/Sieve/RootTower.lean) contains
-the lattice results. [Audit.lean](lean/Audit.lean) reports the axioms for 142 public
-theorems and 35 named restatements for the article. See the [claim map](CLAIM_MAP.md) for what each one proves.
+the lattice results. [Audit.lean](lean/Audit.lean) reports the axioms for 165 public
+theorems and 43 named restatements for the article. See the [claim map](CLAIM_MAP.md) for what each one proves.
 The complete filtration and asymptotic arguments are written proofs.
 
 ## Reproduce the calculations
@@ -98,6 +121,8 @@ python -I -S -B verify_root_tower.py > /tmp/roots-replay.txt
 diff -u expected-output.txt /tmp/roots-replay.txt
 python -I -S -B verify_observables.py > /tmp/observables.txt
 diff -u expected-observables.txt /tmp/observables.txt
+python -I -S -B verify_recovery.py > /tmp/recovery.txt
+diff -u expected-recovery.txt /tmp/recovery.txt
 python -S -B -m doctest -v chapter.md
 ```
 
@@ -108,16 +133,32 @@ checks 13 Pearson examples, interval preparations for lengths 1 through
 255, all 502 length and width pairs through eight bits, and both routes
 through eleven bits. It also checks the polynomial examples through depth
 256 and tests the lifting identities. Compare the [recorded output](expected-observables.txt).
-The [replay manifest](certxiv.json) selects the Lean project and both
-Python scripts.
+The [third replay](verify_recovery.py) enumerates 1,819 possible
+experiments on three labels and checks all 2,450 live odd arrivals
+from 3 through cutoff 100. Compare the [recovery output](expected-recovery.txt).
+The [replay manifest](certxiv.json) selects the Lean project and all
+three Python scripts.
 
 ## Build the paper
 
-Run `pdflatex -halt-on-error root-tower.tex` three times from this directory.
+Build the draft in its own directory to keep the published files intact.
+
+```bash
+cd revision
+pdflatex -halt-on-error root-tower.tex
+pdflatex -halt-on-error root-tower.tex
+pdflatex -halt-on-error root-tower.tex
+cd ..
+```
+
 All figures and references are in the source. The separate BibTeX file
 is provided for citation tools. The paper uses no shell escape or external data.
 To check the distributed files run `sha256sum -c SHA256SUMS`.
 
+[Published version 2](https://certxiv.org/abs/certxiv:2612.00136v2)
+corresponds to [commit f7c2b34](https://github.com/kummahiih/lattice-root-probability-prime-sieve/tree/f7c2b34b0f4d262660b3bff9e44fd4c6b2c5253f).
+Its [PDF](root-tower.pdf), [source](root-tower.tex) and [abstract](abstract.txt)
+remain at the top level. The [draft](revision/) has separate files.
 [Version 1 on certXiv](https://certxiv.org/abs/certxiv:2612.00136v1)
 precedes the polynomial sections. Each version has its own verification
 record. The [license](LICENSE) accompanies the software.

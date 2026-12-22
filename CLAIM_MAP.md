@@ -1,14 +1,15 @@
 # What has been checked?
 
-[Manuscript](root-tower.pdf) · [Formal source](lean/LatticeFiltration/Sieve/RootTower.lean) · [Axiom audit](lean/Audit.lean) · [Finite replay](verify_root_tower.py)
+[Manuscript](revision/root-tower.pdf) · [Formal source](lean/LatticeFiltration/Sieve/RootTower.lean) · [Axiom audit](lean/Audit.lean) · [Finite replay](verify_root_tower.py)
 
-The default build includes **142 primary public theorems** across 15 Lean
-modules. Of these, 106 cover the lattice, walkers and gates, and 36 cover
-polynomial rows and the Ramanujan–Nagell equation. The
-[article interface](lean/LatticeFiltration/Claims.lean) gives 35 of those
-results stable names. The [key table](#article-keys-and-proofs) links
-each statement to its proof. The 35 aliases bring the axiom audit to
-**177 declarations**. They introduce no additional mathematical results.
+The default build includes **165 primary public theorems** across 17
+proof modules. The original 142 cover the lattice, walkers, gates and
+polynomial rows. Fourteen come from Chapter CCI and nine from the
+[recovery proofs](#exact-populations-and-the-sieve-gap). The
+[article interface](lean/LatticeFiltration/Claims.lean) gives 43 results
+stable names. The [key table](#article-keys-and-proofs) links each
+statement to its proof. Including these aliases, the axiom audit covers
+**208 declarations**. An alias introduces no new mathematical result.
 
 To reproduce the audit with the pinned Lean toolchain, run these commands
 from the directory containing this file.
@@ -16,6 +17,7 @@ from the directory containing this file.
 ```bash
 cd lean
 lake build
+lake env leanchecker -v LatticeFiltration
 lake env lean Audit.lean
 ```
 
@@ -56,6 +58,41 @@ graph. The probability model assumes these uniform independent choices.
 | Prefix and stopping rule | `all_ones_iff`, `row_gone_iff`, `walker_iff_mersenne`, `probability_run_iff` | A prefix of d ones says that two to the power d divides the length plus one. Immediate disappearance gives equality. The last theorem starts with the two exact probabilities at every live scale. |
 | Reversing the observations | `reverse_step`, `rebuild_eq`, `reconstruct` | Start at zero, double and add one at each reverse step. The result agrees with the reconstructed row. |
 | Links to §§1a and 10b | `next_reset`, `observed_gate_origins` | A prefix determines the next weighted drop. A complete run of positive length supplies the size hypothesis for the gate proof and identifies each origin uniquely. |
+
+## Exact populations and the sieve gap
+
+[Section 4a](revision/root-tower.pdf#page=13) starts with exact rational
+roots of disjoint labels on one uniform draw. [PopulationCounts.lean](lean/LatticeFiltration/PopulationCounts.lean)
+is the unchanged [Chapter CCI source](https://github.com/kummahiih/python-lattice-filtration-equations/blob/1d5c59f7a5b172d2d20927131c1d4a2652ac4830/lean/LatticeFiltration/PopulationCounts.lean).
+Its namespace is `LatticeFiltration.PopulationCounts`. [Recovery.lean](lean/LatticeFiltration/Sieve/Recovery.lean)
+uses it and the existing walker proofs in the namespace `Sieve.Recovery`.
+
+| Passage | Primary declarations | What Lean checks |
+| --- | --- | --- |
+| Proposition 5a, integrality | `base_pos`, `one_iff`, `fits_iff`, `count_iff`, `total_scale` | Reduced fractions force a common denominator and scale each count and the total. |
+| Proposition 5a, capacity | `population_iff`, `exhaustive_iff`, `unlabelled_iff` | Positive population and capacity at the base, exhaustive labels and the joint classification of population and unlabelled count. |
+| Primitive normalization | `Recovery.primitive` | A common divisor of the denominator and every base count is one. The scaled gcd follows in the text. |
+| Marked stages and readings | `order_iff`, `reading_iff`, `length_iff` | Scaling preserves comparisons. Exact division and the zero case for counts and squared lengths. |
+| Squared quotient covolume | `block_iff`, `Recovery.quotient_iff` | Collision of two powers and the full exact-root and divisibility test for positive width, assuming the ticket formula. |
+| Four marks at cutoff 12 | `sieve_iff`, `sieve_counts`, `Recovery.cutoff_twelve` | Given roots imply the family. Separately, the degree sum and actual report pairs give the stated roots. |
+| [Positive or zero gap](revision/root-tower.pdf#page=14) | `Recovery.pair_scale_iff`, `Recovery.row_recovery`, `Recovery.equal_pair_iff` | The excess restriction at any positive scale, parity and reciprocal from exact rational roots, and the equal-count row test. Uses `report_counts`, `pairs_length`, `row_excess` and `recover_excess`. |
+| Equal roots in actual graphs | `Recovery.arrival_three`, `Recovery.arrival_three_unique`, `Recovery.ambiguous_five` | The power nine selects scale two. The first six summands force cutoff 12 at arrival 3 with both roots 1/23. At arrival 5 two cutoffs have identical roots. |
+
+**Written proofs.** The text constructs disjoint supports, identifies the
+unit-offset Gram matrix and proves semistability of the tied orthogonal
+quotients. This supplies the geometric hypotheses for the arithmetic
+reading tests. The row theorem takes any positive mass. The examples
+and cutoff theorem use the divisor sum as the definition of `degreeSum`.
+Counting graph edges to identify that sum with the stationary mass is a
+written argument. Proposition 5 still uses the total event count and
+the ordered quotient volumes of the dyadic jump lattice.
+
+**Independent execution.** [The replay](verify_recovery.py) groups 1,819
+count triples at sizes 1–12 by their 1,537 distinct root triples. It
+also enumerates oriented edges at cutoffs 3–100, checking 1,718 positive
+and 732 zero gaps, and rejects inconsistent stages, powers and scales.
+The [recorded output](expected-recovery.txt) gives finite checks. The
+unrestricted cutoff proof uses no enumeration bound.
 
 ## Polynomial rows and the stopping rule
 
@@ -141,7 +178,7 @@ the claims.
 ## Other evidence
 
 - Lemma 2, the global ordering and the passage to the canonical filtration in Theorem 3, the survival criterion for the entire flag and Proposition 5 have written proofs.
-- Theorem 6 combines a written argument with a finite calculation. Page 22 includes executable code for all 1,113 mesh points. The verifier also checks the large-window margins and the rational recursion bounds.
+- Theorem 6 combines a written argument with a finite calculation. Page 24 includes executable code for all 1,113 mesh points. The verifier also checks the large-window margins and the rational recursion bounds.
 - Theorem 7 and Proposition 8 have written proofs. Neither uses the mesh calculation. The limits concern varying windows and depths, while Proposition 4a fixes the window.
 - Section 8 compares the derivations. Proposition 9 is a written identification of the ratio with a scaled Pearson divergence. The [observable replay](verify_observables.py) checks examples, both gate schedules, the complement test and the coherence comparison independently.
 - The Python replay checks one cycle at each depth from 1 through 12, 11 finite examples by direct bit differences and Gram projection, and two gains under refinement. The finite examples do not prove universal statements.
@@ -161,38 +198,46 @@ to inspect the proof.
 
 | Article key | Lean alias | Primary theorem |
 | --- | --- | --- |
-| [coefficient-parity](root-tower.pdf#page=6) | [`sieve_coefficient_parity`](lean/LatticeFiltration/Claims.lean#L14) | [`Sieve.Lines.parity_lattice`](lean/LatticeFiltration/Sieve/Lines.lean#L21) |
-| [prefix-axis](root-tower.pdf#page=6) | [`sieve_prefix_axis`](lean/LatticeFiltration/Claims.lean#L21) | [`Sieve.Lines.prefix_axis`](lean/LatticeFiltration/Sieve/Lines.lean#L58) |
-| [first-axis](root-tower.pdf#page=6) | [`sieve_first_axis`](lean/LatticeFiltration/Claims.lean#L27) | [`Sieve.Lines.complete_axis`](lean/LatticeFiltration/Sieve/Lines.lean#L63) |
-| [mersenne-run](root-tower.pdf#page=4) | [`sieve_mersenne_run`](lean/LatticeFiltration/Claims.lean#L34) | [`Sieve.Walker.probability_run_iff`](lean/LatticeFiltration/Sieve/Walker.lean#L194) |
-| [prefix-lift](root-tower.pdf#page=6) | [`sieve_prefix_lift`](lean/LatticeFiltration/Claims.lean#L41) | [`Sieve.Polynomial.prefix_lift`](lean/LatticeFiltration/Sieve/Polynomial.lean#L42) |
-| [quadratic-residue](root-tower.pdf#page=6) | [`sieve_quadratic_residue`](lean/LatticeFiltration/Claims.lean#L48) | [`Sieve.Lines.two_residues`](lean/LatticeFiltration/Sieve/Lines.lean#L75) |
-| [euler-obstruction](root-tower.pdf#page=7) | [`sieve_euler_obstruction`](lean/LatticeFiltration/Claims.lean#L56) | [`Sieve.Polynomial.euler_not_power`](lean/LatticeFiltration/Sieve/Polynomial.lean#L127) |
-| [euler-live](root-tower.pdf#page=7) | [`sieve_euler_live`](lean/LatticeFiltration/Claims.lean#L61) | [`Sieve.Polynomial.euler_live_prefix`](lean/LatticeFiltration/Sieve/Polynomial.lean#L164) |
-| [square-reduction](root-tower.pdf#page=7) | [`sieve_square_reduction`](lean/LatticeFiltration/Claims.lean#L70) | [`Sieve.Repunit.square_iff`](lean/LatticeFiltration/Sieve/Repunit.lean#L26) |
-| [nagell-list](root-tower.pdf#page=8) | [`sieve_nagell_list`](lean/LatticeFiltration/Claims.lean#L76) | [`Sieve.Nagell.ramanujan_nagell`](lean/LatticeFiltration/Sieve/Nagell.lean#L50) |
-| [quadratic-runs](root-tower.pdf#page=7) | [`sieve_quadratic_runs`](lean/LatticeFiltration/Claims.lean#L83) | [`Sieve.Repunit.all_runs`](lean/LatticeFiltration/Sieve/Repunit.lean#L170) |
-| [quadratic-primes](root-tower.pdf#page=7) | [`sieve_quadratic_primes`](lean/LatticeFiltration/Claims.lean#L90) | [`Sieve.Repunit.all_primes`](lean/LatticeFiltration/Sieve/Repunit.lean#L176) |
-| [cubic-runs](root-tower.pdf#page=7) | [`sieve_cubic_runs`](lean/LatticeFiltration/Claims.lean#L96) | [`Sieve.Cubic.probability_iff`](lean/LatticeFiltration/Sieve/Cubic.lean#L84) |
-| [interval-gates](root-tower.pdf#page=19) | [`sieve_interval_gates`](lean/LatticeFiltration/Claims.lean#L104) | [`Sieve.Circuit.arbitrary_length`](lean/LatticeFiltration/Sieve/ShuklaVedula.lean#L520) |
-| [same-state](root-tower.pdf#page=20) | [`sieve_same_state`](lean/LatticeFiltration/Claims.lean#L111) | [`Sieve.Circuit.gate_density`](lean/LatticeFiltration/Sieve/ShuklaVedula.lean#L571) |
-| [complement-iff](root-tower.pdf#page=20) | [`sieve_complement_iff`](lean/LatticeFiltration/Claims.lean#L123) | [`Sieve.Complement.exact_length_iff`](lean/LatticeFiltration/Sieve/Complement.lean#L46) |
-| [four-terms](root-tower.pdf#page=7) | [`sieve_four_terms`](lean/LatticeFiltration/Claims.lean#L130) | [`Sieve.Lines.four_terms`](lean/LatticeFiltration/Sieve/Lines.lean#L71) |
-| [root-excess](root-tower.pdf#page=3) | [`sieve_root_excess`](lean/LatticeFiltration/Claims.lean#L136) | [`Sieve.Walker.recover_excess`](lean/LatticeFiltration/Sieve/Walker.lean#L132) |
-| [row-bit](root-tower.pdf#page=3) | [`sieve_row_bit`](lean/LatticeFiltration/Claims.lean#L144) | [`Sieve.MeanSquare.bit_eq`](lean/LatticeFiltration/Sieve/MeanSquare.lean#L179) |
-| [ones-prefix](root-tower.pdf#page=4) | [`sieve_ones_prefix`](lean/LatticeFiltration/Claims.lean#L149) | [`Sieve.Walker.all_ones_iff`](lean/LatticeFiltration/Sieve/Walker.lean#L41) |
-| [reverse-count](root-tower.pdf#page=4) | [`sieve_reverse_count`](lean/LatticeFiltration/Claims.lean#L155) | [`Sieve.Walker.reconstruct`](lean/LatticeFiltration/Sieve/Walker.lean#L75) |
-| [binary-reset](root-tower.pdf#page=5) | [`sieve_binary_reset`](lean/LatticeFiltration/Claims.lean#L162) | [`Sieve.RootTower.weightedJump_reset`](lean/LatticeFiltration/Sieve/RootTower.lean#L45) |
-| [integer-span](root-tower.pdf#page=3) | [`sieve_integer_span`](lean/LatticeFiltration/Claims.lean#L168) | [`Sieve.RootTower.jump_span_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L213) |
-| [period-mean](root-tower.pdf#page=5) | [`sieve_period_mean`](lean/LatticeFiltration/Claims.lean#L174) | [`Sieve.RootTower.integral_period_mean_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L317) |
-| [last-class](root-tower.pdf#page=5) | [`sieve_last_class`](lean/LatticeFiltration/Claims.lean#L180) | [`Sieve.RootTower.final_indicator_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L323) |
-| [project-pair](root-tower.pdf#page=10) | [`sieve_project_pair`](lean/LatticeFiltration/Claims.lean#L186) | [`Sieve.RootTower.schur_identity`](lean/LatticeFiltration/Sieve/RootTower.lean#L247) |
-| [parity-plane](root-tower.pdf#page=10) | [`sieve_parity_plane`](lean/LatticeFiltration/Claims.lean#L192) | [`Sieve.RootTower.parity_test_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L151) |
-| [refinement-gain](root-tower.pdf#page=11) | [`sieve_refinement_gain`](lean/LatticeFiltration/Claims.lean#L199) | [`Sieve.RootTower.refinement_difference`](lean/LatticeFiltration/Sieve/RootTower.lean#L340) |
-| [refinement-order](root-tower.pdf#page=11) | [`sieve_refinement_order`](lean/LatticeFiltration/Claims.lean#L207) | [`Sieve.RootTower.refinement_order`](lean/LatticeFiltration/Sieve/RootTower.lean#L361) |
-| [origin-labels](root-tower.pdf#page=18) | [`sieve_origin_labels`](lean/LatticeFiltration/Claims.lean#L215) | [`Sieve.Walsh.origin_bijection`](lean/LatticeFiltration/Sieve/Origins.lean#L159) |
-| [flag-success](root-tower.pdf#page=18) | [`sieve_flag_success`](lean/LatticeFiltration/Claims.lean#L224) | [`Sieve.Preparation.success`](lean/LatticeFiltration/Sieve/Preparation.lean#L106) |
-| [flag-state](root-tower.pdf#page=18) | [`sieve_flag_state`](lean/LatticeFiltration/Claims.lean#L230) | [`Sieve.Preparation.conditional_state`](lean/LatticeFiltration/Sieve/Preparation.lean#L113) |
-| [observed-origins](root-tower.pdf#page=20) | [`sieve_observed_origins`](lean/LatticeFiltration/Claims.lean#L239) | [`Sieve.Walker.observed_gate_origins`](lean/LatticeFiltration/Sieve/Walker.lean#L94) |
-| [walsh-readout](root-tower.pdf#page=21) | [`sieve_walsh_readout`](lean/LatticeFiltration/Claims.lean#L250) | [`Sieve.Preparation.conditional_readout`](lean/LatticeFiltration/Sieve/Preparation.lean#L178) |
-| [sieve-sign](root-tower.pdf#page=21) | [`sieve_sign`](lean/LatticeFiltration/Claims.lean#L258) | [`Sieve.Preparation.parity_readout`](lean/LatticeFiltration/Sieve/Preparation.lean#L214) |
+| [coefficient-parity](revision/root-tower.pdf#page=6) | [`sieve_coefficient_parity`](lean/LatticeFiltration/Claims.lean#L14) | [`Sieve.Lines.parity_lattice`](lean/LatticeFiltration/Sieve/Lines.lean#L21) |
+| [prefix-axis](revision/root-tower.pdf#page=6) | [`sieve_prefix_axis`](lean/LatticeFiltration/Claims.lean#L21) | [`Sieve.Lines.prefix_axis`](lean/LatticeFiltration/Sieve/Lines.lean#L58) |
+| [first-axis](revision/root-tower.pdf#page=6) | [`sieve_first_axis`](lean/LatticeFiltration/Claims.lean#L27) | [`Sieve.Lines.complete_axis`](lean/LatticeFiltration/Sieve/Lines.lean#L63) |
+| [mersenne-run](revision/root-tower.pdf#page=4) | [`sieve_mersenne_run`](lean/LatticeFiltration/Claims.lean#L34) | [`Sieve.Walker.probability_run_iff`](lean/LatticeFiltration/Sieve/Walker.lean#L194) |
+| [prefix-lift](revision/root-tower.pdf#page=6) | [`sieve_prefix_lift`](lean/LatticeFiltration/Claims.lean#L41) | [`Sieve.Polynomial.prefix_lift`](lean/LatticeFiltration/Sieve/Polynomial.lean#L42) |
+| [quadratic-residue](revision/root-tower.pdf#page=6) | [`sieve_quadratic_residue`](lean/LatticeFiltration/Claims.lean#L48) | [`Sieve.Lines.two_residues`](lean/LatticeFiltration/Sieve/Lines.lean#L75) |
+| [euler-obstruction](revision/root-tower.pdf#page=7) | [`sieve_euler_obstruction`](lean/LatticeFiltration/Claims.lean#L56) | [`Sieve.Polynomial.euler_not_power`](lean/LatticeFiltration/Sieve/Polynomial.lean#L127) |
+| [euler-live](revision/root-tower.pdf#page=7) | [`sieve_euler_live`](lean/LatticeFiltration/Claims.lean#L61) | [`Sieve.Polynomial.euler_live_prefix`](lean/LatticeFiltration/Sieve/Polynomial.lean#L164) |
+| [square-reduction](revision/root-tower.pdf#page=7) | [`sieve_square_reduction`](lean/LatticeFiltration/Claims.lean#L70) | [`Sieve.Repunit.square_iff`](lean/LatticeFiltration/Sieve/Repunit.lean#L26) |
+| [nagell-list](revision/root-tower.pdf#page=8) | [`sieve_nagell_list`](lean/LatticeFiltration/Claims.lean#L76) | [`Sieve.Nagell.ramanujan_nagell`](lean/LatticeFiltration/Sieve/Nagell.lean#L50) |
+| [quadratic-runs](revision/root-tower.pdf#page=7) | [`sieve_quadratic_runs`](lean/LatticeFiltration/Claims.lean#L83) | [`Sieve.Repunit.all_runs`](lean/LatticeFiltration/Sieve/Repunit.lean#L170) |
+| [quadratic-primes](revision/root-tower.pdf#page=7) | [`sieve_quadratic_primes`](lean/LatticeFiltration/Claims.lean#L90) | [`Sieve.Repunit.all_primes`](lean/LatticeFiltration/Sieve/Repunit.lean#L176) |
+| [cubic-runs](revision/root-tower.pdf#page=7) | [`sieve_cubic_runs`](lean/LatticeFiltration/Claims.lean#L96) | [`Sieve.Cubic.probability_iff`](lean/LatticeFiltration/Sieve/Cubic.lean#L84) |
+| [interval-gates](revision/root-tower.pdf#page=21) | [`sieve_interval_gates`](lean/LatticeFiltration/Claims.lean#L104) | [`Sieve.Circuit.arbitrary_length`](lean/LatticeFiltration/Sieve/ShuklaVedula.lean#L520) |
+| [same-state](revision/root-tower.pdf#page=22) | [`sieve_same_state`](lean/LatticeFiltration/Claims.lean#L111) | [`Sieve.Circuit.gate_density`](lean/LatticeFiltration/Sieve/ShuklaVedula.lean#L571) |
+| [complement-iff](revision/root-tower.pdf#page=22) | [`sieve_complement_iff`](lean/LatticeFiltration/Claims.lean#L123) | [`Sieve.Complement.exact_length_iff`](lean/LatticeFiltration/Sieve/Complement.lean#L46) |
+| [four-terms](revision/root-tower.pdf#page=7) | [`sieve_four_terms`](lean/LatticeFiltration/Claims.lean#L130) | [`Sieve.Lines.four_terms`](lean/LatticeFiltration/Sieve/Lines.lean#L71) |
+| [root-excess](revision/root-tower.pdf#page=3) | [`sieve_root_excess`](lean/LatticeFiltration/Claims.lean#L136) | [`Sieve.Walker.recover_excess`](lean/LatticeFiltration/Sieve/Walker.lean#L132) |
+| [row-bit](revision/root-tower.pdf#page=3) | [`sieve_row_bit`](lean/LatticeFiltration/Claims.lean#L144) | [`Sieve.MeanSquare.bit_eq`](lean/LatticeFiltration/Sieve/MeanSquare.lean#L179) |
+| [ones-prefix](revision/root-tower.pdf#page=4) | [`sieve_ones_prefix`](lean/LatticeFiltration/Claims.lean#L149) | [`Sieve.Walker.all_ones_iff`](lean/LatticeFiltration/Sieve/Walker.lean#L41) |
+| [reverse-count](revision/root-tower.pdf#page=4) | [`sieve_reverse_count`](lean/LatticeFiltration/Claims.lean#L155) | [`Sieve.Walker.reconstruct`](lean/LatticeFiltration/Sieve/Walker.lean#L75) |
+| [binary-reset](revision/root-tower.pdf#page=5) | [`sieve_binary_reset`](lean/LatticeFiltration/Claims.lean#L162) | [`Sieve.RootTower.weightedJump_reset`](lean/LatticeFiltration/Sieve/RootTower.lean#L45) |
+| [integer-span](revision/root-tower.pdf#page=3) | [`sieve_integer_span`](lean/LatticeFiltration/Claims.lean#L168) | [`Sieve.RootTower.jump_span_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L213) |
+| [period-mean](revision/root-tower.pdf#page=5) | [`sieve_period_mean`](lean/LatticeFiltration/Claims.lean#L174) | [`Sieve.RootTower.integral_period_mean_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L317) |
+| [last-class](revision/root-tower.pdf#page=5) | [`sieve_last_class`](lean/LatticeFiltration/Claims.lean#L180) | [`Sieve.RootTower.final_indicator_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L323) |
+| [project-pair](revision/root-tower.pdf#page=10) | [`sieve_project_pair`](lean/LatticeFiltration/Claims.lean#L186) | [`Sieve.RootTower.schur_identity`](lean/LatticeFiltration/Sieve/RootTower.lean#L247) |
+| [parity-plane](revision/root-tower.pdf#page=10) | [`sieve_parity_plane`](lean/LatticeFiltration/Claims.lean#L192) | [`Sieve.RootTower.parity_test_iff`](lean/LatticeFiltration/Sieve/RootTower.lean#L151) |
+| [refinement-gain](revision/root-tower.pdf#page=11) | [`sieve_refinement_gain`](lean/LatticeFiltration/Claims.lean#L199) | [`Sieve.RootTower.refinement_difference`](lean/LatticeFiltration/Sieve/RootTower.lean#L340) |
+| [refinement-order](revision/root-tower.pdf#page=11) | [`sieve_refinement_order`](lean/LatticeFiltration/Claims.lean#L207) | [`Sieve.RootTower.refinement_order`](lean/LatticeFiltration/Sieve/RootTower.lean#L361) |
+| [origin-labels](revision/root-tower.pdf#page=20) | [`sieve_origin_labels`](lean/LatticeFiltration/Claims.lean#L215) | [`Sieve.Walsh.origin_bijection`](lean/LatticeFiltration/Sieve/Origins.lean#L159) |
+| [flag-success](revision/root-tower.pdf#page=20) | [`sieve_flag_success`](lean/LatticeFiltration/Claims.lean#L224) | [`Sieve.Preparation.success`](lean/LatticeFiltration/Sieve/Preparation.lean#L106) |
+| [flag-state](revision/root-tower.pdf#page=20) | [`sieve_flag_state`](lean/LatticeFiltration/Claims.lean#L230) | [`Sieve.Preparation.conditional_state`](lean/LatticeFiltration/Sieve/Preparation.lean#L113) |
+| [observed-origins](revision/root-tower.pdf#page=22) | [`sieve_observed_origins`](lean/LatticeFiltration/Claims.lean#L239) | [`Sieve.Walker.observed_gate_origins`](lean/LatticeFiltration/Sieve/Walker.lean#L94) |
+| [walsh-readout](revision/root-tower.pdf#page=23) | [`sieve_walsh_readout`](lean/LatticeFiltration/Claims.lean#L250) | [`Sieve.Preparation.conditional_readout`](lean/LatticeFiltration/Sieve/Preparation.lean#L178) |
+| [sieve-sign](revision/root-tower.pdf#page=23) | [`sieve_sign`](lean/LatticeFiltration/Claims.lean#L258) | [`Sieve.Preparation.parity_readout`](lean/LatticeFiltration/Sieve/Preparation.lean#L214) |
+| [population-family](revision/root-tower.pdf#page=13) | [`sieve_population_family`](lean/LatticeFiltration/Claims.lean#L269) | [`LatticeFiltration.PopulationCounts.unlabelled_iff`](lean/LatticeFiltration/PopulationCounts.lean#L93) |
+| [primitive-counts](revision/root-tower.pdf#page=13) | [`sieve_primitive_counts`](lean/LatticeFiltration/Claims.lean#L277) | [`Sieve.Recovery.primitive`](lean/LatticeFiltration/Sieve/Recovery.lean#L15) |
+| [scale-reading](revision/root-tower.pdf#page=13) | [`sieve_scale_reading`](lean/LatticeFiltration/Claims.lean#L283) | [`LatticeFiltration.PopulationCounts.reading_iff`](lean/LatticeFiltration/PopulationCounts.lean#L114) |
+| [ticket-quotient](revision/root-tower.pdf#page=13) | [`sieve_ticket_quotient`](lean/LatticeFiltration/Claims.lean#L290) | [`Sieve.Recovery.quotient_iff`](lean/LatticeFiltration/Sieve/Recovery.lean#L131) |
+| [pair-scale](revision/root-tower.pdf#page=14) | [`sieve_pair_scale`](lean/LatticeFiltration/Claims.lean#L298) | [`Sieve.Recovery.pair_scale_iff`](lean/LatticeFiltration/Sieve/Recovery.lean#L37) |
+| [root-gap](revision/root-tower.pdf#page=14) | [`sieve_root_gap`](lean/LatticeFiltration/Claims.lean#L308) | [`Sieve.Recovery.row_recovery`](lean/LatticeFiltration/Sieve/Recovery.lean#L62) |
+| [arrival-three](revision/root-tower.pdf#page=14) | [`sieve_arrival_three`](lean/LatticeFiltration/Claims.lean#L318) | [`Sieve.Recovery.arrival_three_unique`](lean/LatticeFiltration/Sieve/Recovery.lean#L159) |
+| [tied-pair](revision/root-tower.pdf#page=14) | [`sieve_tied_pair`](lean/LatticeFiltration/Claims.lean#L323) | [`Sieve.Recovery.ambiguous_five`](lean/LatticeFiltration/Sieve/Recovery.lean#L101) |

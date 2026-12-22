@@ -3,6 +3,8 @@ import LatticeFiltration.Sieve.Preparation
 import LatticeFiltration.Sieve.Complement
 import LatticeFiltration.Sieve.ShuklaVedula
 import LatticeFiltration.Sieve.Walker
+import LatticeFiltration.PopulationCounts
+import LatticeFiltration.Sieve.Recovery
 import LatticeFiltration.Claims
 
 #print axioms Sieve.RootTower.weightedJump_mod
@@ -162,6 +164,31 @@ import LatticeFiltration.Claims
 #print axioms Sieve.Cubic.row_iff
 #print axioms Sieve.Cubic.probability_iff
 
+#print axioms LatticeFiltration.PopulationCounts.base_pos
+#print axioms LatticeFiltration.PopulationCounts.one_iff
+#print axioms LatticeFiltration.PopulationCounts.fits_iff
+#print axioms LatticeFiltration.PopulationCounts.count_iff
+#print axioms LatticeFiltration.PopulationCounts.total_scale
+#print axioms LatticeFiltration.PopulationCounts.population_iff
+#print axioms LatticeFiltration.PopulationCounts.exhaustive_iff
+#print axioms LatticeFiltration.PopulationCounts.unlabelled_iff
+#print axioms LatticeFiltration.PopulationCounts.reading_iff
+#print axioms LatticeFiltration.PopulationCounts.length_iff
+#print axioms LatticeFiltration.PopulationCounts.order_iff
+#print axioms LatticeFiltration.PopulationCounts.block_iff
+#print axioms LatticeFiltration.PopulationCounts.sieve_iff
+#print axioms LatticeFiltration.PopulationCounts.sieve_counts
+
+#print axioms Sieve.Recovery.primitive
+#print axioms Sieve.Recovery.pair_scale_iff
+#print axioms Sieve.Recovery.row_recovery
+#print axioms Sieve.Recovery.cutoff_twelve
+#print axioms Sieve.Recovery.ambiguous_five
+#print axioms Sieve.Recovery.arrival_three
+#print axioms Sieve.Recovery.equal_pair_iff
+#print axioms Sieve.Recovery.quotient_iff
+#print axioms Sieve.Recovery.arrival_three_unique
+
 -- Article aliases restate the corresponding theorems under stable names.
 #print axioms sieve_coefficient_parity
 #print axioms sieve_prefix_axis
@@ -198,3 +225,11 @@ import LatticeFiltration.Claims
 #print axioms sieve_observed_origins
 #print axioms sieve_walsh_readout
 #print axioms sieve_sign
+#print axioms sieve_population_family
+#print axioms sieve_primitive_counts
+#print axioms sieve_scale_reading
+#print axioms sieve_ticket_quotient
+#print axioms sieve_pair_scale
+#print axioms sieve_root_gap
+#print axioms sieve_arrival_three
+#print axioms sieve_tied_pair
