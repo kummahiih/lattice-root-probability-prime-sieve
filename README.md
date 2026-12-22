@@ -1,5 +1,7 @@
 # Canonical filtrations of dyadic sieve probability roots
 
+**Published v2** · [certXiv:2612.00136v2](https://certxiv.org/abs/certxiv:2612.00136v2) · [Zenodo v2](https://doi.org/10.5281/zenodo.25516844) · [Published PDF](root-tower.pdf)
+
 [Revision draft](revision/root-tower.pdf) · [LaTeX source](revision/root-tower.tex) · [Revision summary](revision/README.md) · [Worked chapter](chapter.md) · [Claim map](CLAIM_MAP.md) · [Literature study](literature.md) · [BibTeX](references.bib)
 
 In edge units the difference of two probability roots reads one
