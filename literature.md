@@ -40,6 +40,17 @@ equations. The diagonal model explains the power of a squared length.
 The quotient metric in the dyadic jump lattice comes from projecting
 the coupled signal columns, as in Sections 2–4.
 
+The [22 December draft](https://github.com/kummahiih/lattice-root-probability-prime-sieve/blob/c5fd5552d61a0faa804ee717a9c387334ee1402e/revision/root-tower.tex)
+already gives the reciprocal rule and two examples of equal roots.
+[Chapter CCVI](https://github.com/kummahiih/python-lattice-filtration-equations/blob/f8e3d88ad1a0936c6ad13cedfeb97bb6a7ee290e/doc/tied-roots.md)
+and [Section 3 of its companion draft](https://github.com/kummahiih/python-lattice-filtration-equations/blob/f8e3d88ad1a0936c6ad13cedfeb97bb6a7ee290e/paper/tied-roots/tied-roots.tex)
+give the general finite search. The [source history](https://github.com/kummahiih/python-lattice-filtration-equations/blob/f8e3d88ad1a0936c6ad13cedfeb97bb6a7ee290e/paper/tied-roots/README.md#source-history-for-verification)
+credits an earlier supplement for the initial divisor bound and
+the complete list at arrival 5 for 1/46. Section 4a uses just the
+first six or ten divisors. Its Lean proofs start at the actual pair
+probabilities and reuse the Chapter CCI divisibility test. The more
+general search and its harmonic estimate remain in the companion.
+
 ## A classical signal with integer restrictions
 
 [Ramanujan, Section 2, equations (2.3) and (2.6)](https://ramanujan.sirinudi.org/Volumes/published/ram21.pdf#page=3)

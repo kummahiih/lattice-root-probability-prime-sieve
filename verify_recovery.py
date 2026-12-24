@@ -148,8 +148,20 @@ def boundary_checks():
     check({B*block_scale(t, 1, 5) for t in c} == {14, 28}, "unmarked length")
     check(block_scale(2, 3, 27) == 1, "second quotient")
     reject(block_scale, 2, 3, 2*27)  # cumulative determinant
+    # A cumulative determinant can also pass both tests at the wrong scale.
+    B, c, _ = primitive((F(1, 5), F(2, 5), F(2, 5)), exhaustive=True)
+    diagonal = tuple(1 + 8*t for t in c)
+    previous, cumulative = diagonal[0], prod(diagonal)
+    Q = F(cumulative, previous)
+    check((B, diagonal, Q) == (5, (9, 17, 17), 289), "second quotient by ratio")
+    correct = block_scale(c[1], 2, Q)
+    wrong = block_scale(c[1], 2, cumulative)
+    check((correct, wrong) == (8, 25), "cumulative perfect power")
+    reject(joint_scale, block_scale(c[0], 1, previous), wrong)
     print("Capacity, marks, exact powers and divisibility checked. "
           "An unmarked squared length 5 fits both 14 and 28 tickets.")
+    print(f"Gram diagonal {diagonal}: Q={Q} gives k={correct}. "
+          f"Misreading the cumulative determinant {cumulative} gives k={wrong}.")
 
 
 def root(q):
@@ -172,11 +184,14 @@ def sieve_candidate(x, y):
 def graph_checks():
     positive = tied = 0
     rows = {}
+    previous = 0
     for N in range(3, 101):
         # Enumerate oriented edges by divisibility, without the row formulas.
         edges = [(i, j) for i in range(1, N+1) for j in range(1, N+1)
                  if i != j and (i % j == 0 or j % i == 0)]
         L = len(edges)
+        check(L > previous, ("degree sum growth", N))
+        previous = L
         check(L == 2*sum(N//a - 1 for a in range(1, N+1)), ("degree sum", N))
         for n in range(3, N+1, 2):
             origins = [i for i, j in edges if j == n and (i == 1 or i > n)]
@@ -196,6 +211,57 @@ def graph_checks():
     print(f"Cutoffs 3 to 100, every live odd arrival from 3: {positive} reciprocal recoveries, "
           f"{tied} zero gaps.")
     return rows
+
+
+def tied_graph_checks(rows):
+    """Compare the arithmetic criterion to all observed ties through 100."""
+    actual = {}
+    for (N, n), (L, R, D, x, y) in rows.items():
+        if x == y:
+            check(x > 0, ("live tie", N, n))
+            actual.setdefault((n, x), []).append((N, (1 + R)*(1 + D)))
+    # Include a zero reading and positive fractions having no observed witness.
+    for n in range(3, 32, 2):
+        for b in range(2, 51):
+            for a in range(0, min(3, b//2) + 1):
+                actual.setdefault((n, F(a, b)), [])
+    # Count by multiplier, separately from the edge enumeration and the
+    # sum by smaller endpoint. For d >= 2 there are N//d edges (i, d*i).
+    mass = {N: 2*sum(N//d for d in range(2, N+1)) for N in range(3, 101)}
+    for (n, p), observed in actual.items():
+        a, b = p.numerator, p.denominator
+        expected = []
+        for N in range(n, 101):
+            k, residue = divmod(mass[N], b)
+            if not residue and k > 0 and N//n == 2*a*k:
+                expected.append((N, (1 + a*k)**2))
+        check(expected == observed, ("graph criterion", n, p, expected, observed))
+        check(len({Q for _, Q in observed}) == len(observed), ("ticket collision", n, p))
+        for N, Q in observed:
+            check(b*block_scale(a, 2, Q) == mass[N], ("tied metric", n, p, Q))
+    print(f"Graph criterion through cutoff 100: {len(actual)} arrival/root pairs, "
+          f"{sum(not xs for xs in actual.values())} without a match in range.")
+
+    # Reproduce the small proof bounds independently of the 100-cutoff scan.
+    # k=e*s makes b*k even, and N >= w*s. The first m terms imply
+    # (sum(w//d) - b*e/2)*s <= m. Only use this when the coefficient is positive.
+    for n, b, m, answer in ((3, 23, 6, [(12, 9)]),
+                            (5, 46, 10, [(12, 4), (20, 9)]),
+                            (5, 44, 10, [])):
+        e = 2//gcd(2, b)
+        w = 2*n*e
+        slope = sum(w//d for d in range(1, m+1)) - b*e//2
+        check(0 < m <= w and slope > 0, ("prefix bound", n, b))
+        bound = m//slope
+        matches = []
+        for s in range(1, bound+1):
+            k = e*s
+            for N in range(w*s, w*s + n):
+                L = 2*sum(N//d - 1 for d in range(1, N+1))
+                if L == b*k:
+                    matches.append((N, (1+k)**2))
+        check(matches == answer == actual[n, F(1, b)], ("cutoffs", n, b))
+        print(f"Arrival {n}, tie 1/{b}: k={e}*s, 1 <= s <= {bound}, (N, Q)={matches}.")
 
 
 def sieve_examples(rows):
@@ -225,6 +291,7 @@ def sieve_examples(rows):
     check(rows[20, 5] == (92, 2, 2, R5, D5), "second graph")
     reject(sieve_candidate, 0, F(1, 46))
     reject(sieve_candidate, F(3, 8), F(1, 8))  # reciprocal 4 fails integrality
+    check(sieve_candidate(F(1, 44), F(1, 44)) is None, "excess alone accepts a tie")
     reject(root, F(1, 2))
     check(sieve_candidate(F(1, 5), 0) == 5, "odd mass passes the excess test")
     print("Arrival 5 alone: N=12 and 20 both give roots 1/46 with masses 46 and 92. "
@@ -234,5 +301,7 @@ def sieve_examples(rows):
 if __name__ == "__main__":
     population_checks()
     boundary_checks()
-    sieve_examples(graph_checks())
+    graph_rows = graph_checks()
+    sieve_examples(graph_rows)
+    tied_graph_checks(graph_rows)
     print("All checks passed.")

@@ -2,14 +2,14 @@
 
 [Manuscript](revision/root-tower.pdf) · [Formal source](lean/LatticeFiltration/Sieve/RootTower.lean) · [Axiom audit](lean/Audit.lean) · [Finite replay](verify_root_tower.py)
 
-The default build includes **165 primary public theorems** across 17
+The default build includes **171 primary public theorems** across 17
 proof modules. The original 142 cover the lattice, walkers, gates and
-polynomial rows. Fourteen come from Chapter CCI and nine from the
+polynomial rows. Fourteen come from Chapter CCI and fifteen from the
 [recovery proofs](#exact-populations-and-the-sieve-gap). The
-[article interface](lean/LatticeFiltration/Claims.lean) gives 43 results
+[article interface](lean/LatticeFiltration/Claims.lean) gives 48 results
 stable names. The [key table](#article-keys-and-proofs) links each
 statement to its proof. Including these aliases, the axiom audit covers
-**208 declarations**. An alias introduces no new mathematical result.
+**219 declarations**. An alias introduces no new mathematical result.
 
 To reproduce the audit with the pinned Lean toolchain, run these commands
 from the directory containing this file.
@@ -76,13 +76,17 @@ uses it and the existing walker proofs in the namespace `Sieve.Recovery`.
 | Squared quotient covolume | `block_iff`, `Recovery.quotient_iff` | Collision of two powers and the full exact-root and divisibility test for positive width, assuming the ticket formula. |
 | Four marks at cutoff 12 | `sieve_iff`, `sieve_counts`, `Recovery.cutoff_twelve` | Given roots imply the family. Separately, the degree sum and actual report pairs give the stated roots. |
 | [Positive or zero gap](revision/root-tower.pdf#page=14) | `Recovery.pair_scale_iff`, `Recovery.row_recovery`, `Recovery.equal_pair_iff` | The excess restriction at any positive scale, parity and reciprocal from exact rational roots, and the equal-count row test. Uses `report_counts`, `pairs_length`, `row_excess` and `recover_excess`. |
-| Equal roots in actual graphs | `Recovery.arrival_three`, `Recovery.arrival_three_unique`, `Recovery.ambiguous_five` | The power nine selects scale two. The first six summands force cutoff 12 at arrival 3 with both roots 1/23. At arrival 5 two cutoffs have identical roots. |
+| Positive gap and cutoff | `Recovery.degreeSum_strict`, `Recovery.gap_unique` | The divisor sum increases strictly from cutoff 1. Two live graphs with the same positive-gap root pair at the same odd arrival have the same cutoff. |
+| Positive tie at a known odd arrival | `Recovery.tied_iff` | Starting from `observed` for two actual report pairs, a reduced root $a/b$ occurs exactly when $L_N=bk$ and $\lfloor N/n\rfloor=2ak$ for some positive integer $k$. Uses `probability_root`, `one_iff` and `equal_pair_iff`. |
+| Distinguishing graphs by the ticket metric | `Recovery.tied_metric_unique` | Given a common positive tie, equality of the two squared ticket expressions forces equal cutoffs by `block_iff` and strict growth. |
+| Arrival 3 | `Recovery.arrival_three`, `Recovery.arrival_three_unique`, `Recovery.cutoff_twelve` | The power nine selects scale two. The first six summands and the witness force cutoff 12 for root 1/23. |
+| Arrival 5 | `Recovery.ambiguous_five`, `Recovery.arrival_five_iff`, `Recovery.impossible_five` | The first ten summands bound the scale. Exactly 12 and 20 realize 1/46. No cutoff realizes 1/44. Both rows use the private lemma `prefix_bound`. |
 
 **Written proofs.** The text constructs disjoint supports, identifies the
 unit-offset Gram matrix and proves semistability of the tied orthogonal
 quotients. This supplies the geometric hypotheses for the arithmetic
-reading tests. The row theorem takes any positive mass. The examples
-and cutoff theorem use the divisor sum as the definition of `degreeSum`.
+reading tests. The row theorem takes any positive mass. The graph
+theorems use the divisor sum as the definition of `degreeSum`.
 Counting graph edges to identify that sum with the stationary mass is a
 written argument. Proposition 5 still uses the total event count and
 the ordered quotient volumes of the dyadic jump lattice.
@@ -91,8 +95,12 @@ the ordered quotient volumes of the dyadic jump lattice.
 count triples at sizes 1–12 by their 1,537 distinct root triples. It
 also enumerates oriented edges at cutoffs 3–100, checking 1,718 positive
 and 732 zero gaps, and rejects inconsistent stages, powers and scales.
-The [recorded output](expected-recovery.txt) gives finite checks. The
-unrestricted cutoff proof uses no enumeration bound.
+It compares the graph criterion with the edge lists for 2,226 pairs
+of an arrival and a candidate tie, including 1,528 without a match
+in range. It also reproduces the three short divisor bounds and the
+perfect-square cumulative determinant example. The [recorded output](expected-recovery.txt)
+gives finite checks. The Lean and written classifications of the three
+ties have no assumed ceiling on the cutoff.
 
 ## Polynomial rows and the stopping rule
 
@@ -239,5 +247,10 @@ to inspect the proof.
 | [ticket-quotient](revision/root-tower.pdf#page=13) | [`sieve_ticket_quotient`](lean/LatticeFiltration/Claims.lean#L290) | [`Sieve.Recovery.quotient_iff`](lean/LatticeFiltration/Sieve/Recovery.lean#L131) |
 | [pair-scale](revision/root-tower.pdf#page=14) | [`sieve_pair_scale`](lean/LatticeFiltration/Claims.lean#L298) | [`Sieve.Recovery.pair_scale_iff`](lean/LatticeFiltration/Sieve/Recovery.lean#L37) |
 | [root-gap](revision/root-tower.pdf#page=14) | [`sieve_root_gap`](lean/LatticeFiltration/Claims.lean#L308) | [`Sieve.Recovery.row_recovery`](lean/LatticeFiltration/Sieve/Recovery.lean#L62) |
-| [arrival-three](revision/root-tower.pdf#page=14) | [`sieve_arrival_three`](lean/LatticeFiltration/Claims.lean#L318) | [`Sieve.Recovery.arrival_three_unique`](lean/LatticeFiltration/Sieve/Recovery.lean#L159) |
+| [arrival-three](revision/root-tower.pdf#page=14) | [`sieve_arrival_three`](lean/LatticeFiltration/Claims.lean#L318) | [`Sieve.Recovery.arrival_three_unique`](lean/LatticeFiltration/Sieve/Recovery.lean#L268) |
 | [tied-pair](revision/root-tower.pdf#page=14) | [`sieve_tied_pair`](lean/LatticeFiltration/Claims.lean#L323) | [`Sieve.Recovery.ambiguous_five`](lean/LatticeFiltration/Sieve/Recovery.lean#L101) |
+| [gap-cutoff](revision/root-tower.pdf#page=14) | [`sieve_gap_cutoff`](lean/LatticeFiltration/Claims.lean#L330) | [`Sieve.Recovery.gap_unique`](lean/LatticeFiltration/Sieve/Recovery.lean#L175) |
+| [tied-scale](revision/root-tower.pdf#page=14) | [`sieve_tied_scale`](lean/LatticeFiltration/Claims.lean#L337) | [`Sieve.Recovery.tied_iff`](lean/LatticeFiltration/Sieve/Recovery.lean#L187) |
+| [tied-metric](revision/root-tower.pdf#page=14) | [`sieve_tied_metric`](lean/LatticeFiltration/Claims.lean#L345) | [`Sieve.Recovery.tied_metric_unique`](lean/LatticeFiltration/Sieve/Recovery.lean#L224) |
+| [arrival-five](revision/root-tower.pdf#page=14) | [`sieve_arrival_five`](lean/LatticeFiltration/Claims.lean#L355) | [`Sieve.Recovery.arrival_five_iff`](lean/LatticeFiltration/Sieve/Recovery.lean#L291) |
+| [impossible-tie](revision/root-tower.pdf#page=14) | [`sieve_impossible_tie`](lean/LatticeFiltration/Claims.lean#L361) | [`Sieve.Recovery.impossible_five`](lean/LatticeFiltration/Sieve/Recovery.lean#L304) |
