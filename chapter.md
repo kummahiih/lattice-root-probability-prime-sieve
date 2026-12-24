@@ -209,7 +209,10 @@ As a uniform experiment, these four disjoint labels permit populations
 $46k$, counts $(0,k,k,k)$ and $43k$ unlabelled outcomes. A stationary
 sieve row can have only zero or one extra retained origin. At arrival 7
 the gap is positive, so multiplying it by the population must give one.
-This forces $k=1$.
+This forces $k=1$. The same scale follows from a marked positive
+axis of squared length two. Counting 86 unlabelled outcomes would
+instead give $k=2$. That fits the uniform experiment but gives two
+extra retained origins at arrival 7, which the sieve forbids.
 
 Now keep only arrival 3. Both roots reduce to the same fraction.
 
@@ -237,7 +240,56 @@ two-axis ticket block. Its Gram matrix is $L I_2$, so $L^2=Q$.
 Subtract the unit offset to recover two tickets on each axis.
 Each primitive count is one, so the scale is two. Section 4a also
 shows why the graph equations force cutoff 12 for arrival 3.
-Arrival 5 illustrates why this conclusion depends on the data.
+
+At arrival 5 the two graphs above have the same marked stages and
+the same roots. To check for more graphs, write the common root as
+$1/b$ and the counts as $(k,k)$. The row length is $2k$, so
+$10k\le N\lt 10k+5$. For each of the first ten divisors $d$, there
+are at least $k\lfloor 10/d\rfloor-1$ larger multiples. Adding gives
+$L_N/2\ge27k-10$. For $b=46$ or $44$ the left side is at most
+$23k$, so only $k=1,2$ need checking.
+
+```pycon
+>>> sum(10//d for d in range(1, 11))
+27
+>>> def possible_graphs(b):
+...     if b not in (44, 46):
+...         raise ValueError("This bound was derived for 44 and 46")
+...     return [(N, (1+k)**2) for k in (1, 2) for N in range(10*k, 10*k+5)
+...             if exact_roots(N, 5) == (Fraction(1, b),)*2]
+>>> possible_graphs(46)
+[(12, 4), (20, 9)]
+>>> possible_graphs(44)
+[]
+
+```
+
+Each pair gives a cutoff and the squared quotient covolume of its
+two-axis ticket block. A value of nine selects cutoff 20 here. The
+same measurement at arrival 3 selected 12, for different roots.
+
+### Why the metric needs a mark and a quotient
+
+Take four roots $(1,2,2,2)/7$. A squared length of five means
+four tickets. If the measured axis is the first, the scale is four
+and the population is 28. On any of the other axes it is two and
+the population is 14. Both experiments have the same stage widths.
+
+Even a perfect power can mislead if it includes an earlier block.
+For roots $(1,2,2)/5$ at scale eight, the Gram diagonal is
+$(9,17,17)$. Divide the full determinant by the first stage's
+determinant before taking the square root.
+
+```pycon
+>>> previous = 9
+>>> cumulative = previous * 17**2
+>>> Q = cumulative // previous
+>>> Q, (isqrt(Q) - 1) // 2
+(289, 8)
+>>> isqrt(cumulative)**2 == cumulative, (isqrt(cumulative) - 1) // 2
+(True, 25)
+
+```
 
 In the weighted jump lattice below, the projected lengths come
 from a different Gram matrix. Proposition 5 uses the event total

@@ -187,7 +187,13 @@ import LatticeFiltration.Claims
 #print axioms Sieve.Recovery.arrival_three
 #print axioms Sieve.Recovery.equal_pair_iff
 #print axioms Sieve.Recovery.quotient_iff
+#print axioms Sieve.Recovery.degreeSum_strict
+#print axioms Sieve.Recovery.gap_unique
+#print axioms Sieve.Recovery.tied_iff
+#print axioms Sieve.Recovery.tied_metric_unique
 #print axioms Sieve.Recovery.arrival_three_unique
+#print axioms Sieve.Recovery.arrival_five_iff
+#print axioms Sieve.Recovery.impossible_five
 
 -- Article aliases restate the corresponding theorems under stable names.
 #print axioms sieve_coefficient_parity
@@ -233,3 +239,8 @@ import LatticeFiltration.Claims
 #print axioms sieve_root_gap
 #print axioms sieve_arrival_three
 #print axioms sieve_tied_pair
+#print axioms sieve_gap_cutoff
+#print axioms sieve_tied_scale
+#print axioms sieve_tied_metric
+#print axioms sieve_arrival_five
+#print axioms sieve_impossible_tie

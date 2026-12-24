@@ -18,9 +18,18 @@ length for a positive count or a known positive unlabelled count can
 fix the scale. In a sieve, a positive difference of roots already gives
 the reciprocal of the degree sum.
 
-Equal roots require more care. At arrival 3 two roots of 1/23 force
-cutoff 12 among divisibility graphs. At arrival 5 two roots of 1/46
-fit both cutoffs 12 and 20. Try the [worked example](chapter.md#what-if-the-degree-sum-was-lost)
+A positive gap also identifies the cutoff because each new vertex
+adds at least the edge from 1. A tie leaves the scale free under
+the excess test alone. Requiring a genuine divisibility graph gives
+the following complete lists.
+
+| Odd arrival | Common root | Possible cutoffs | Degree sums | Squared ticket quotient covolumes |
+| ---: | ---: | --- | --- | --- |
+| 3 | 1/23 | 12 | 46 | 9 |
+| 5 | 1/46 | 12, 20 | 46, 92 | 4, 9 |
+| 5 | 1/44 | None | None | None |
+
+Try the [worked example](chapter.md#what-if-the-degree-sum-was-lost)
 or inspect the [proofs](CLAIM_MAP.md#exact-populations-and-the-sieve-gap).
 Proposition 5 continues to recover jump-class counts from the ordered
 quotient volumes and the event total under Corollary 4.
@@ -108,8 +117,8 @@ lake env lean Audit.lean
 ```
 
 [RootTower.lean](lean/LatticeFiltration/Sieve/RootTower.lean) contains
-the lattice results. [Audit.lean](lean/Audit.lean) reports the axioms for 165 public
-theorems and 43 named restatements for the article. See the [claim map](CLAIM_MAP.md) for what each one proves.
+the lattice results. [Audit.lean](lean/Audit.lean) reports the axioms for 171 public
+theorems and 48 named restatements for the article. See the [claim map](CLAIM_MAP.md) for what each one proves.
 The complete filtration and asymptotic arguments are written proofs.
 
 ## Reproduce the calculations
@@ -135,7 +144,9 @@ through eleven bits. It also checks the polynomial examples through depth
 256 and tests the lifting identities. Compare the [recorded output](expected-observables.txt).
 The [third replay](verify_recovery.py) enumerates 1,819 possible
 experiments on three labels and checks all 2,450 live odd arrivals
-from 3 through cutoff 100. Compare the [recovery output](expected-recovery.txt).
+from 3 through cutoff 100. It tests the graph equations on 2,226
+arrival and root pairs and reproduces the divisor bounds for the
+three ties above. Compare the [recovery output](expected-recovery.txt).
 The [replay manifest](certxiv.json) selects the Lean project and all
 three Python scripts.
 

@@ -324,3 +324,39 @@ theorem sieve_tied_pair :
     degreeSum 12 = 46 ∧ degreeSum 20 = 92 ∧
     observed 12 5 (1/46) (1/46) ∧ observed 20 5 (1/46) (1/46) :=
   Sieve.Recovery.ambiguous_five
+
+-- gap-cutoff
+open Sieve.Recovery in
+theorem sieve_gap_cutoff {N M n : Nat} {x y : Rat} (hn : 3 ≤ n) (ho : n % 2 = 1)
+    (hN : n ≤ N) (hM : n ≤ M) (gap : y < x)
+    (a : observed N n x y) (b : observed M n x y) : N = M :=
+  Sieve.Recovery.gap_unique hn ho hN hM gap a b
+
+-- tied-scale
+open LatticeFiltration.PopulationCounts Sieve.Recovery in
+theorem sieve_tied_scale (N n : Nat) (hn : 3 ≤ n) (ho : n % 2 = 1)
+    (p : Root) (hp : 0 < p.num) :
+    observed N n ((p.num : Rat) / p.den) ((p.num : Rat) / p.den) ↔
+      ∃ k > 0, degreeSum N = p.den * k ∧ N / n = 2 * (p.num * k) :=
+  Sieve.Recovery.tied_iff N n hn ho p hp
+
+-- tied-metric
+open LatticeFiltration.PopulationCounts Sieve.Recovery Sieve.MeanSquare in
+theorem sieve_tied_metric {N M n : Nat} (hn : 3 ≤ n) (ho : n % 2 = 1)
+    (p : Root) (hp : 0 < p.num)
+    (a : observed N n ((p.num : Rat) / p.den) ((p.num : Rat) / p.den))
+    (b : observed M n ((p.num : Rat) / p.den) ((p.num : Rat) / p.den))
+    (hq : (1 + (reports N n true).length)^2 = (1 + (reports M n true).length)^2) :
+    N = M :=
+  Sieve.Recovery.tied_metric_unique hn ho p hp a b hq
+
+-- arrival-five
+open Sieve.Recovery in
+theorem sieve_arrival_five (N : Nat) :
+    observed N 5 (1/46) (1/46) ↔ N = 12 ∨ N = 20 :=
+  Sieve.Recovery.arrival_five_iff N
+
+-- impossible-tie
+open Sieve.Recovery in
+theorem sieve_impossible_tie (N : Nat) : ¬ observed N 5 (1/44) (1/44) :=
+  Sieve.Recovery.impossible_five N
